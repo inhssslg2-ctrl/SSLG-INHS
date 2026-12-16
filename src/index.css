@@ -1,111 +1,106 @@
-:root {
-  --text: #6b6375;
-  --text-h: #08060d;
-  --bg: #fff;
-  --border: #e5e4e7;
-  --code-bg: #f4f3ec;
-  --accent: #aa3bff;
-  --accent-bg: rgba(170, 59, 255, 0.1);
-  --accent-border: rgba(170, 59, 255, 0.5);
-  --social-bg: rgba(244, 243, 236, 0.5);
-  --shadow:
-    rgba(0, 0, 0, 0.1) 0 10px 15px -3px, rgba(0, 0, 0, 0.05) 0 4px 6px -2px;
+@import './styles/style.css';
+@import './styles/navbar.css';
+@import './styles/home.css';
+@import './styles/officers.css';
+@import './styles/announcements.css';
+@import './styles/resolutions.css';
+@import './styles/student-dashboard.css';
+@import './styles/admin.css';
+@import './styles/responsive.css';
+@import './styles/dark.css';
+@import './styles/loader.css';
+@import './styles/access-gate.css';
 
-  --sans: system-ui, 'Segoe UI', Roboto, sans-serif;
-  --heading: system-ui, 'Segoe UI', Roboto, sans-serif;
-  --mono: ui-monospace, Consolas, monospace;
-
-  font: 18px/145% var(--sans);
-  letter-spacing: 0.18px;
-  color-scheme: light dark;
-  color: var(--text);
-  background: var(--bg);
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-
-  @media (max-width: 1024px) {
-    font-size: 16px;
-  }
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --text: #9ca3af;
-    --text-h: #f3f4f6;
-    --bg: #16171d;
-    --border: #2e303a;
-    --code-bg: #1f2028;
-    --accent: #c084fc;
-    --accent-bg: rgba(192, 132, 252, 0.15);
-    --accent-border: rgba(192, 132, 252, 0.5);
-    --social-bg: rgba(47, 48, 58, 0.5);
-    --shadow:
-      rgba(0, 0, 0, 0.4) 0 10px 15px -3px, rgba(0, 0, 0, 0.25) 0 4px 6px -2px;
-  }
-
-  #social .button-icon {
-    filter: invert(1) brightness(2);
-  }
-}
-
-body {
-  margin: 0;
-}
-
-#root {
-  width: 1126px;
-  max-width: 100%;
-  margin: 0 auto;
-  text-align: center;
-  border-inline: 1px solid var(--border);
-  min-height: 100svh;
+/* React root wrapper compatibility with original body > main flex layout */
+body:not(.admin-page) #root {
   display: flex;
   flex-direction: column;
-  box-sizing: border-box;
+  flex: 1;
+  min-height: calc(100vh - var(--chrome-total-height));
 }
 
-h1,
-h2 {
-  font-family: var(--heading);
-  font-weight: 500;
-  color: var(--text-h);
+body:not(.admin-page) #root > main {
+  flex: 1;
 }
 
-h1 {
-  font-size: 56px;
-  letter-spacing: -1.68px;
-  margin: 32px 0;
-  @media (max-width: 1024px) {
-    font-size: 36px;
-    margin: 20px 0;
-  }
-}
-h2 {
-  font-size: 24px;
-  line-height: 118%;
-  letter-spacing: -0.24px;
-  margin: 0 0 8px;
-  @media (max-width: 1024px) {
-    font-size: 20px;
-  }
-}
-p {
-  margin: 0;
+/* Dark theme select & access-gate refinements */
+body.dark .admin-form select,
+body.dark .admin-student-toolbar select,
+body.dark .admin-student-toolbar input {
+  border-color: #475569;
+  background: #111827;
+  color: #f8fafc;
 }
 
-code,
-.counter {
-  font-family: var(--mono);
-  display: inline-flex;
-  border-radius: 4px;
-  color: var(--text-h);
+body.dark .admin-record-list li.admin-student-item {
+  background: #111827;
+  border-color: #374151;
 }
 
-code {
-  font-size: 15px;
-  line-height: 135%;
-  padding: 4px 8px;
-  background: var(--code-bg);
+body.dark .admin-student-meta strong,
+body.dark .admin-record-list strong,
+body.dark .admin-panel-subtitle,
+body.dark .admin-select-all,
+body.dark .admin-student-toolbar label,
+body.dark .admin-form label {
+  color: #f8fafc;
+}
+
+body.dark .admin-tab {
+  background: #111827;
+  border-color: #374151;
+  color: #cbd5e1;
+}
+
+body.dark .admin-tab.is-active,
+body.dark .admin-tab:hover {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #ffffff;
+}
+
+body.dark .entry-dialog,
+body.dark .choice-panel {
+  background: #1f2937;
+  border-color: rgba(148, 163, 184, 0.22);
+}
+
+body.dark .choice-card {
+  background: #111827;
+  border-color: #374151;
+  color: #f8fafc;
+}
+
+body.dark .choice-card:hover,
+body.dark .choice-card:focus-visible {
+  background: #172238;
+  border-color: #60a5fa;
+}
+
+body.dark .choice-copy strong,
+body.dark .choice-kicker {
+  color: #93c5fd;
+}
+
+body.dark .choice-heading h1 span {
+  color: #93c5fd;
+}
+
+body.dark .login-view h2,
+body.dark .register-view h2,
+body.dark .login-form label {
+  color: #f8fafc;
+}
+
+body.dark .login-form input,
+body.dark .login-form select {
+  background: #111827;
+  border-color: #475569;
+  color: #f8fafc;
+}
+
+body.dark .guest-toast {
+  background: #1f2937;
+  border-color: rgba(148, 163, 184, 0.25);
+  color: #f8fafc;
 }

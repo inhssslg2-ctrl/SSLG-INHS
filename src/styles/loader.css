@@ -1,0 +1,106 @@
+/* =====================================================
+   INHS SSLG WEBSITE
+   PAGE LOADER
+===================================================== */
+
+.page-loader {
+    position: fixed;
+    inset: 0;
+    z-index: 3000;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+    background: #f8fbff;
+    opacity: 1;
+    visibility: visible;
+    transition: opacity .55s ease, visibility .55s ease;
+}
+
+.page-loader.is-hidden {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+}
+
+.loader-brand {
+    display: grid;
+    place-items: center;
+    width: 118px;
+    height: 118px;
+    padding: 12px;
+    border-radius: 50%;
+    background: #ffffff;
+    box-shadow: 0 12px 35px rgba(0, 74, 173, .16);
+    animation: loaderFloat 2.4s ease-in-out infinite;
+}
+
+.loader-brand img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.loader-spinner {
+    width: 42px;
+    height: 42px;
+    border: 4px solid rgba(0, 74, 173, .16);
+    border-top-color: #004aad;
+    border-right-color: #ffc107;
+    border-radius: 50%;
+    animation: loaderSpin .85s linear infinite;
+}
+
+.page-loader p {
+    color: #004aad;
+    font-family: 'Montserrat', sans-serif;
+    font-size: .9rem;
+    font-weight: 700;
+    letter-spacing: .04em;
+}
+
+body.dark .page-loader {
+    background: #0f172a;
+}
+
+body.dark .loader-brand {
+    background: #1f2937;
+    box-shadow: 0 12px 35px rgba(0, 0, 0, .28);
+}
+
+body.dark .loader-spinner {
+    border-color: rgba(147, 197, 253, .18);
+    border-top-color: #60a5fa;
+    border-right-color: #fbbf24;
+}
+
+body.dark .page-loader p {
+    color: #93c5fd;
+}
+
+@keyframes loaderSpin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@keyframes loaderFloat {
+    0%, 100% {
+        transform: translateY(0);
+    }
+    50% {
+        transform: translateY(-8px);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .loader-brand,
+    .loader-spinner {
+        animation: none;
+    }
+
+    .page-loader {
+        transition-duration: .1s;
+    }
+}

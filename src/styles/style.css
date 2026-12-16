@@ -1,0 +1,390 @@
+/* =====================================================
+   INHS SSLG WEBSITE
+   Global Stylesheet
+   Author: Edrome Charles Otocan
+===================================================== */
+
+/* =====================================================
+   GOOGLE FONTS
+===================================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&family=Poppins:wght@300;400;500;600;700&display=swap');
+
+/* =====================================================
+   RESET
+===================================================== */
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+html{
+    scroll-behavior:smooth;
+}
+
+img{
+    max-width:100%;
+    display:block;
+}
+
+a{
+    text-decoration:none;
+}
+
+ul{
+    list-style:none;
+}
+
+button,
+input,
+textarea,
+select{
+    font:inherit;
+}
+
+/* =====================================================
+   VARIABLES
+===================================================== */
+
+:root{
+
+    --primary:#004AAD;
+    --primary-dark:#00357A;
+
+    --secondary:#FFC107;
+
+    --white:#ffffff;
+    --light:#f6f8fc;
+    --gray:#6B7280;
+    --dark:#1F2937;
+
+    --shadow:0 12px 35px rgba(0,0,0,.08);
+    --shadow-hover:0 20px 45px rgba(0,0,0,.15);
+
+    --radius:18px;
+
+    --transition:.35s ease;
+
+    --president-body-text:#526174;
+    --president-border:rgba(0,74,173,.12);
+    --president-frame-border:rgba(255,193,7,.7);
+    --president-image-shadow:0 18px 38px rgba(0,55,122,.12);
+
+    --feedback-quota-background:#eff6ff;
+    --feedback-quota-border:rgba(0,74,173,.18);
+    --feedback-quota-text:var(--primary);
+    --feedback-quota-depleted-background:#fff7ed;
+    --feedback-quota-depleted-border:rgba(180,83,9,.25);
+    --feedback-quota-depleted-text:#9a3412;
+
+    --admin-quota-background:#f8fbff;
+    --admin-quota-border:#dce5f2;
+    --admin-quota-depleted-background:#fff7ed;
+    --admin-quota-depleted-border:#fed7aa;
+    --admin-quota-depleted-text:#9a3412;
+
+    --chrome-announcement-height:40px;
+    --chrome-header-height:80px;
+    --chrome-header-scrolled-height:70px;
+    --chrome-total-height:calc(var(--chrome-announcement-height) + var(--chrome-header-height));
+    --chrome-total-scrolled-height:calc(var(--chrome-announcement-height) + var(--chrome-header-scrolled-height));
+    --chrome-gutter-x:8%;
+    --chrome-announcement-background:linear-gradient(90deg,var(--primary-dark),var(--primary));
+    --chrome-header-background:rgba(255,255,255,.94);
+    --chrome-header-border:rgba(0,74,173,.12);
+    --chrome-header-shadow:0 8px 24px rgba(0,37,94,.14);
+    --chrome-header-shadow-scrolled:0 8px 22px rgba(0,37,94,.18);
+    --chrome-announcement-text:rgba(255,255,255,.92);
+
+}
+
+/* =====================================================
+   BODY
+===================================================== */
+
+body{
+
+    font-family:'Poppins',sans-serif;
+
+    background:var(--light);
+
+    color:var(--dark);
+
+    line-height:1.7;
+
+    overflow-x:hidden;
+
+}
+
+body:not(.admin-page){
+    display:flex;
+    flex-direction:column;
+    min-height:100vh;
+}
+
+body:not(.admin-page) > main{
+    flex:1;
+}
+
+/* =====================================================
+   TYPOGRAPHY
+===================================================== */
+
+h1,h2,h3,h4,h5{
+
+    font-family:'Montserrat',sans-serif;
+
+    font-weight:700;
+
+}
+
+h2{
+
+    font-size:2.5rem;
+
+    color:var(--primary);
+
+}
+
+p{
+
+    color:#555;
+
+}
+
+/* =====================================================
+   SECTION
+===================================================== */
+
+section{
+
+    padding:90px 8%;
+
+}
+
+/* =====================================================
+   SECTION HEADER
+===================================================== */
+
+.section-header{
+
+    text-align:center;
+
+    margin-bottom:70px;
+
+}
+
+.section-tag{
+
+    display:inline-block;
+
+    padding:7px 16px;
+
+    margin-bottom:16px;
+
+    background:rgba(0,74,173,.08);
+
+    color:var(--primary);
+
+    border:1px solid rgba(0,74,173,.14);
+
+    border-radius:999px;
+
+    font-size:.76rem;
+
+    font-weight:700;
+
+    letter-spacing:.08em;
+
+    text-transform:uppercase;
+
+}
+
+.section-header .section-tag{
+
+    display:block;
+
+    width:fit-content;
+
+    margin:0 auto 16px;
+
+}
+
+.section-header h2{
+
+    font-size:2.6rem;
+
+    color:var(--primary);
+
+    font-weight:700;
+
+    margin-bottom:15px;
+
+    position:relative;
+
+    display:inline-block;
+
+}
+
+.section-header h2::after{
+
+    content:"";
+
+    position:absolute;
+
+    left:50%;
+
+    bottom:-15px;
+
+    transform:translateX(-50%);
+
+    width:80px;
+
+    height:5px;
+
+    border-radius:10px;
+
+    background:var(--secondary);
+
+}
+
+.section-header p{
+
+    margin-top:30px;
+
+    color:#666;
+
+    max-width:700px;
+
+    margin-inline:auto;
+
+    line-height:1.8;
+
+}
+
+/* =====================================================
+   BUTTONS
+===================================================== */
+.btn-primary,
+.btn-secondary{
+
+    padding:14px 32px;
+
+    border-radius:50px;
+
+    font-weight:600;
+
+    transition:.35s ease;
+
+}
+
+.btn-primary:hover{
+
+    transform:translateY(-5px);
+
+    box-shadow:0 15px 35px rgba(0,74,173,.25);
+
+}
+
+.btn-secondary:hover{
+
+    transform:translateY(-5px);
+
+}
+
+/* =====================================================
+   CARD
+===================================================== */
+
+.card{
+
+    background:white;
+
+    border-radius:var(--radius);
+
+    box-shadow:var(--shadow);
+
+    transition:var(--transition);
+
+}
+
+.card:hover{
+
+    transform:translateY(-10px);
+
+    box-shadow:var(--shadow-hover);
+
+}
+
+/* =====================================================
+   CONTAINER
+===================================================== */
+
+.container{
+
+    width:min(1200px,92%);
+
+    margin:auto;
+
+}
+
+.stat-card,
+.project-card,
+.about-features > div,
+.mvv-card {
+    transition: background 0.35s ease, border-color 0.35s ease, transform 0.35s ease, box-shadow 0.35s ease;
+}
+
+.stat-card:hover,
+.project-card:hover,
+.about-features > div:hover,
+.mvv-card:hover {
+    background: linear-gradient(135deg, #eff6ff 0%, #fef3c7 100%) !important;
+    border-color: #d97706 !important;
+    transform: translateY(-4px);
+    box-shadow: 0 12px 24px rgba(217, 119, 6, 0.12);
+}
+
+/* =====================================================
+   GLOBAL FOOTER
+===================================================== */
+
+footer,
+.site-footer{
+    background:#0f172a;
+    color:#ffffff;
+    padding:48px 8% 28px;
+    text-align:center;
+    margin-top:auto;
+}
+
+footer p,
+.site-footer p{
+    color:#d1d5db;
+    font-size:.92rem;
+}
+
+footer .developer-credit,
+.site-footer .developer-credit{
+    margin-top:6px;
+    font-size:.85rem;
+}
+
+.contact-card a,
+.developer-credit a,
+footer .developer-credit a {
+    color: #ffc107 !important;
+    font-weight: 700;
+    text-decoration: none;
+    text-underline-offset: 3px;
+    transition: color 0.2s ease;
+}
+
+.contact-card a:hover,
+.developer-credit a:hover,
+footer .developer-credit a:hover {
+    color: #d97706 !important; 
+    text-decoration: none !important;
+}

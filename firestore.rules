@@ -1,0 +1,514 @@
+rules_version = '2';
+
+// ===============================================================
+// Assumed Data Model — INHS SSLG Hub
+// ===============================================================
+//
+// This security rules file assumes and enforces the following data structures:
+//
+// 1. Document: meta/bootstrap
+//    Fields:
+//      - initialized: bool (required, must be true, immutable) - whether initial president is bootstrapped
+//      - presidentUid: string (required, 1..128 chars, immutable) - UID of the bootstrapped president
+//      - created_at: timestamp | string (required, immutable) - creation timestamp
+//
+// 2. Document: meta/website_statistics
+//    Fields:
+//      - total_visits: int (required, >= 0) - site visit counter (+1 atomic increment or admin override)
+//
+// 3. Collection: admins/{uid}
+//    Fields:
+//      - uid: string (required, matches {uid}, immutable) - Firebase Auth UID
+//      - username: string (required, 1..80 chars) - officer display username
+//      - email: string (required, 4..180 chars, valid email) - officer email
+//      - role: string (required, enum: president | vice_president | secretary | treasurer | auditor | pio | protocol_officer)
+//      - created_at: timestamp | string (required, immutable) - creation timestamp
+//      - updated_at: timestamp | string | null (optional) - last update timestamp
+//
+// 4. Collection: students/{uid}
+//    Fields:
+//      - uid: string (required, matches {uid}, immutable) - Firebase Auth UID
+//      - full_name: string (required, 1..150 chars) - student full name
+//      - student_id: string (required, 1..50 chars, immutable for student) - school student ID
+//      - email: string (required, 4..180 chars, valid email, immutable for student) - student email
+//      - special_program: string (required, 0..100 chars) - program name (e.g., STE, SPA, Regular)
+//      - grade_level: string (1..30 chars) | int (7..12) (required) - student grade level
+//      - feedback_count: int (required, 0..5 for students) - number of submitted complaints/feedback
+//      - created_at: timestamp | string (required, immutable) - creation timestamp
+//      - updated_at: timestamp | string | null (optional) - last update timestamp
+//
+// 5. Collection: student_id_lookup/{studentId}
+//    Fields:
+//      - student_id: string (required, matches {studentId}, 1..50 chars) - student ID key
+//      - uid: string (required, 1..128 chars) - mapped Firebase Auth UID
+//      - email: string (required, 4..180 chars, valid email) - mapped login email
+//
+// 6. Collection: announcements/{id}
+//    Fields:
+//      - title: string (required, 1..180 chars) - announcement headline
+//      - content: string (required, 1..10000 chars) - announcement body
+//      - published_at: timestamp | string | null (optional, 1..64 chars if string) - publish date
+//      - tag: string | null (optional, 0..80 chars) - category tag
+//      - created_at: timestamp | string (required, immutable) - creation timestamp
+//      - updated_at: timestamp | string | null (optional) - last update timestamp
+//
+// 7. Collection: profiles/{id}
+//    Fields:
+//      - full_name: string (required, 1..150 chars) - officer full name
+//      - position: string (required, 1..100 chars) - SSLG position title
+//      - bio: string | null (optional, 0..5000 chars) - officer biography
+//      - image_path: string | null (optional, 0..750000 chars) - image URL/path or compressed data URI
+//      - display_order: number (required, -1000..100000) - sort priority
+//      - created_at: timestamp | string (required, immutable) - creation timestamp
+//      - updated_at: timestamp | string | null (optional) - last update timestamp
+//
+// 8. Collection: resolutions/{id}
+//    Fields:
+//      - resolution_number: string (required, 1..50 chars) - official resolution identifier
+//      - title: string (required, 1..180 chars) - resolution title
+//      - description: string (required, 1..10000 chars) - resolution summary/text
+//      - passed_at: string (1..40 chars) | timestamp (required) - date passed
+//      - created_at: timestamp | string (required, immutable) - creation timestamp
+//      - updated_at: timestamp | string | null (optional) - last update timestamp
+//
+// 9. Collection: complaints/{id}
+//    Fields:
+//      - student_uid: string (required, 1..128 chars, immutable) - author student UID
+//      - student_id: string (required, 1..50 chars) - author student ID
+//      - name: string (required, 1..150 chars) - author name
+//      - email: string (required, 4..180 chars, valid email) - author email
+//      - subject: string (required, 1..180 chars) - complaint subject
+//      - message: string (required, 1..5000 chars) - complaint details
+//      - status: string (required, 1..40 chars; must be 'new' on create) - workflow status
+//      - created_at: timestamp | string (required, immutable) - creation timestamp
+//      - updated_at: timestamp | string | null (optional) - last update timestamp
+//
+// 10. Collection: activity_logs/{id}
+//     Fields:
+//       - admin_uid: string (required, 1..128 chars, matches auth.uid) - acting admin UID
+//       - admin_username: string (required, 1..80 chars) - acting admin username
+//       - action: string (required, enum: created | updated | deleted | status_changed)
+//       - resource: string (required, 1..80 chars) - target resource collection/type
+//       - resource_id: string | null (optional, 0..128 chars) - target document ID
+//       - details: string | null (optional, 0..2000 chars) - human-readable summary
+//       - created_at: timestamp | string (required) - log timestamp
+//
+// ===============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    function isAdmin() {
+      return isSignedIn() &&
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
+    function isPresident() {
+      return isAdmin() &&
+        get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.role == 'president';
+    }
+
+    function isStudent() {
+      return isSignedIn() &&
+        exists(/databases/$(database)/documents/students/$(request.auth.uid));
+    }
+
+    function hasRequiredFields(data, fields) {
+      return data.keys().hasAll(fields);
+    }
+
+    function hasOnlyAllowedFields(data, fields) {
+      return data.keys().hasOnly(fields);
+    }
+
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    function isValidString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isValidOptionalString(data, field, minLen, maxLen) {
+      return !(field in data) ||
+        data[field] == null ||
+        isValidString(data[field], minLen, maxLen);
+    }
+
+    function isValidEmail(email) {
+      return email is string &&
+        email.size() > 3 &&
+        email.size() <= 180 &&
+        email.matches("^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$");
+    }
+
+    function isValidDateOrTimestamp(val) {
+      return val is timestamp ||
+        (val is string && val.size() >= 1 && val.size() <= 64);
+    }
+
+    function isValidOptionalDateOrTimestamp(data, field) {
+      return !(field in data) ||
+        data[field] == null ||
+        isValidDateOrTimestamp(data[field]);
+    }
+
+    // ===============================================================
+    // Domain Validators (Used in BOTH create and update rules)
+    // ===============================================================
+
+    function isValidBootstrapMeta(data) {
+      return hasOnlyAllowedFields(data, ['initialized', 'presidentUid', 'created_at']) &&
+        hasRequiredFields(data, ['initialized', 'presidentUid', 'created_at']) &&
+        data.initialized is bool &&
+        data.initialized == true &&
+        isValidString(data.presidentUid, 1, 128) &&
+        isValidDateOrTimestamp(data.created_at);
+    }
+
+    function isValidWebsiteStatistics(data) {
+      return hasOnlyAllowedFields(data, ['total_visits']) &&
+        hasRequiredFields(data, ['total_visits']) &&
+        data.total_visits is int &&
+        data.total_visits >= 0;
+    }
+
+    function isValidAdmin(data, uid) {
+      let validRoles = [
+        'president',
+        'vice_president',
+        'secretary',
+        'treasurer',
+        'auditor',
+        'pio',
+        'protocol_officer'
+      ];
+      return hasOnlyAllowedFields(data, ['uid', 'username', 'email', 'role', 'created_at', 'updated_at']) &&
+        hasRequiredFields(data, ['uid', 'username', 'email', 'role', 'created_at']) &&
+        isValidString(data.uid, 1, 128) &&
+        data.uid == uid &&
+        isValidString(data.username, 1, 80) &&
+        isValidEmail(data.email) &&
+        data.role in validRoles &&
+        isValidDateOrTimestamp(data.created_at) &&
+        isValidOptionalDateOrTimestamp(data, 'updated_at');
+    }
+
+    function isValidStudent(data, uid) {
+      return hasOnlyAllowedFields(data, [
+          'uid',
+          'full_name',
+          'student_id',
+          'email',
+          'special_program',
+          'grade_level',
+          'feedback_count',
+          'created_at',
+          'updated_at'
+        ]) &&
+        hasRequiredFields(data, [
+          'uid',
+          'full_name',
+          'student_id',
+          'email',
+          'special_program',
+          'grade_level',
+          'feedback_count',
+          'created_at'
+        ]) &&
+        isValidString(data.uid, 1, 128) &&
+        data.uid == uid &&
+        isValidString(data.full_name, 1, 150) &&
+        isValidString(data.student_id, 1, 50) &&
+        isValidEmail(data.email) &&
+        isValidString(data.special_program, 0, 100) &&
+        (
+          isValidString(data.grade_level, 1, 30) ||
+          (data.grade_level is int && data.grade_level >= 7 && data.grade_level <= 12)
+        ) &&
+        data.feedback_count is int &&
+        data.feedback_count >= 0 &&
+        data.feedback_count <= 1000 &&
+        isValidDateOrTimestamp(data.created_at) &&
+        isValidOptionalDateOrTimestamp(data, 'updated_at');
+    }
+
+    function isValidStudentIdLookup(data, studentId) {
+      return hasOnlyAllowedFields(data, ['email', 'uid', 'student_id']) &&
+        hasRequiredFields(data, ['email', 'uid', 'student_id']) &&
+        isValidString(data.uid, 1, 128) &&
+        isValidString(data.student_id, 1, 50) &&
+        data.student_id == studentId &&
+        isValidEmail(data.email);
+    }
+
+    function isValidAnnouncement(data) {
+      return hasOnlyAllowedFields(data, ['title', 'content', 'published_at', 'tag', 'created_at', 'updated_at']) &&
+        hasRequiredFields(data, ['title', 'content', 'created_at']) &&
+        isValidString(data.title, 1, 180) &&
+        isValidString(data.content, 1, 10000) &&
+        isValidOptionalDateOrTimestamp(data, 'published_at') &&
+        isValidOptionalString(data, 'tag', 0, 80) &&
+        isValidDateOrTimestamp(data.created_at) &&
+        isValidOptionalDateOrTimestamp(data, 'updated_at');
+    }
+
+    function isValidProfile(data) {
+      return hasOnlyAllowedFields(data, [
+          'full_name',
+          'position',
+          'bio',
+          'image_path',
+          'display_order',
+          'created_at',
+          'updated_at'
+        ]) &&
+        hasRequiredFields(data, ['full_name', 'position', 'display_order', 'created_at']) &&
+        isValidString(data.full_name, 1, 150) &&
+        isValidString(data.position, 1, 100) &&
+        isValidOptionalString(data, 'bio', 0, 5000) &&
+        isValidOptionalString(data, 'image_path', 0, 750000) &&
+        data.display_order is number &&
+        data.display_order >= -1000 &&
+        data.display_order <= 100000 &&
+        isValidDateOrTimestamp(data.created_at) &&
+        isValidOptionalDateOrTimestamp(data, 'updated_at');
+    }
+
+    function isValidResolution(data) {
+      return hasOnlyAllowedFields(data, [
+          'resolution_number',
+          'title',
+          'description',
+          'passed_at',
+          'created_at',
+          'updated_at'
+        ]) &&
+        hasRequiredFields(data, ['resolution_number', 'title', 'description', 'passed_at', 'created_at']) &&
+        isValidString(data.resolution_number, 1, 50) &&
+        isValidString(data.title, 1, 180) &&
+        isValidString(data.description, 1, 10000) &&
+        (isValidString(data.passed_at, 1, 40) || data.passed_at is timestamp) &&
+        isValidDateOrTimestamp(data.created_at) &&
+        isValidOptionalDateOrTimestamp(data, 'updated_at');
+    }
+
+    function isValidComplaint(data) {
+      return hasOnlyAllowedFields(data, [
+          'student_uid',
+          'student_id',
+          'name',
+          'email',
+          'subject',
+          'message',
+          'status',
+          'created_at',
+          'updated_at'
+        ]) &&
+        hasRequiredFields(data, [
+          'student_uid',
+          'student_id',
+          'name',
+          'email',
+          'subject',
+          'message',
+          'status',
+          'created_at'
+        ]) &&
+        isValidString(data.student_uid, 1, 128) &&
+        isValidString(data.student_id, 1, 50) &&
+        isValidString(data.name, 1, 150) &&
+        isValidEmail(data.email) &&
+        isValidString(data.subject, 1, 180) &&
+        isValidString(data.message, 1, 5000) &&
+        isValidString(data.status, 1, 40) &&
+        isValidDateOrTimestamp(data.created_at) &&
+        isValidOptionalDateOrTimestamp(data, 'updated_at');
+    }
+
+    function isValidActivityLog(data) {
+      let validActions = ['created', 'updated', 'deleted', 'status_changed'];
+      return hasOnlyAllowedFields(data, [
+          'admin_uid',
+          'admin_username',
+          'action',
+          'resource',
+          'resource_id',
+          'details',
+          'created_at'
+        ]) &&
+        hasRequiredFields(data, ['admin_uid', 'admin_username', 'action', 'resource', 'created_at']) &&
+        isValidString(data.admin_uid, 1, 128) &&
+        isValidString(data.admin_username, 1, 80) &&
+        data.action in validActions &&
+        isValidString(data.resource, 1, 80) &&
+        isValidOptionalString(data, 'resource_id', 0, 128) &&
+        isValidOptionalString(data, 'details', 0, 2000) &&
+        isValidDateOrTimestamp(data.created_at);
+    }
+
+    // ===============================================================
+    // Collection & Document Rules
+    // ===============================================================
+
+    // Initial bootstrap marker for the first SSLG President account
+    match /meta/bootstrap {
+      allow get: if true;
+      allow list: if false;
+      allow create: if isSignedIn() &&
+        !exists(/databases/$(database)/documents/meta/bootstrap) &&
+        isValidBootstrapMeta(request.resource.data) &&
+        request.resource.data.presidentUid == request.auth.uid;
+      allow update, delete: if false;
+    }
+
+    // Public visit counter (atomic +1 increments or admin management)
+    match /meta/website_statistics {
+      allow get: if true;
+      allow list: if false;
+      allow create: if isValidWebsiteStatistics(request.resource.data) &&
+        request.resource.data.total_visits >= 1 &&
+        request.resource.data.total_visits <= 100;
+      allow update: if isValidWebsiteStatistics(request.resource.data) &&
+        (request.resource.data.total_visits == resource.data.total_visits + 1 || isAdmin());
+      allow delete: if false;
+    }
+
+    // SSLG Admin / Officer accounts (PII protected: owner or admin read, president write)
+    match /admins/{uid} {
+      allow get: if isOwner(uid) || isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidAdmin(request.resource.data, uid) && (
+        isPresident() ||
+        (
+          isOwner(uid) &&
+          request.resource.data.role == 'president' &&
+          !exists(/databases/$(database)/documents/admins/$(uid)) &&
+          (
+            !exists(/databases/$(database)/documents/meta/bootstrap) ||
+            get(/databases/$(database)/documents/meta/bootstrap).data.presidentUid == request.auth.uid
+          )
+        )
+      );
+      allow update: if isPresident() &&
+        isValidAdmin(request.resource.data, uid) &&
+        areImmutableFieldsUnchanged(['uid', 'created_at']);
+      allow delete: if isPresident() && request.auth.uid != uid;
+    }
+
+    // Student profiles (PII protected: owner or admin read; strict feedback quota rules)
+    match /students/{uid} {
+      allow get: if isOwner(uid) || isAdmin();
+      allow list: if isAdmin();
+      allow create: if isOwner(uid) &&
+        isValidStudent(request.resource.data, uid) &&
+        request.resource.data.feedback_count == 0;
+      allow update: if isValidStudent(request.resource.data, uid) && (
+        (
+          isAdmin() &&
+          areImmutableFieldsUnchanged(['uid', 'created_at'])
+        ) ||
+        (
+          isOwner(uid) &&
+          areImmutableFieldsUnchanged(['uid', 'student_id', 'email', 'created_at']) &&
+          request.resource.data.feedback_count <= 5 &&
+          request.resource.data.feedback_count >= resource.data.feedback_count &&
+          request.resource.data.feedback_count <= resource.data.feedback_count + 1
+        )
+      );
+      allow delete: if isAdmin();
+    }
+
+    // Direct lookup by exact Student ID for login (non-listable by non-admins)
+    match /student_id_lookup/{studentId} {
+      allow get: if true;
+      allow list: if isAdmin();
+      allow create: if isSignedIn() &&
+        !exists(/databases/$(database)/documents/student_id_lookup/$(studentId)) &&
+        isValidStudentIdLookup(request.resource.data, studentId) &&
+        request.resource.data.uid == request.auth.uid;
+      allow update: if isAdmin() &&
+        isValidStudentIdLookup(request.resource.data, studentId);
+      allow delete: if isAdmin();
+    }
+
+    // Public school announcements (admin managed)
+    match /announcements/{id} {
+      allow get, list: if true;
+      allow create: if isAdmin() &&
+        isValidAnnouncement(request.resource.data);
+      allow update: if isAdmin() &&
+        isValidAnnouncement(request.resource.data) &&
+        areImmutableFieldsUnchanged(['created_at']);
+      allow delete: if isAdmin();
+    }
+
+    // Public SSLG officer profiles (admin managed)
+    match /profiles/{id} {
+      allow get, list: if true;
+      allow create: if isAdmin() &&
+        isValidProfile(request.resource.data);
+      allow update: if isAdmin() &&
+        isValidProfile(request.resource.data) &&
+        areImmutableFieldsUnchanged(['created_at']);
+      allow delete: if isAdmin();
+    }
+
+    // Public SSLG resolutions (admin managed)
+    match /resolutions/{id} {
+      allow get, list: if true;
+      allow create: if isAdmin() &&
+        isValidResolution(request.resource.data);
+      allow update: if isAdmin() &&
+        isValidResolution(request.resource.data) &&
+        areImmutableFieldsUnchanged(['created_at']);
+      allow delete: if isAdmin();
+    }
+
+    // Student complaints / feedback (author or admin read; max 5 per student)
+    match /complaints/{id} {
+      allow get, list: if isAdmin() ||
+        (isSignedIn() && resource.data.student_uid == request.auth.uid);
+      allow create: if isValidComplaint(request.resource.data) &&
+        request.resource.data.status == 'new' &&
+        (
+          isAdmin() ||
+          (
+            isStudent() &&
+            request.resource.data.student_uid == request.auth.uid &&
+            get(/databases/$(database)/documents/students/$(request.auth.uid)).data.feedback_count < 5
+          )
+        );
+      allow update: if isAdmin() &&
+        isValidComplaint(request.resource.data) &&
+        areImmutableFieldsUnchanged(['student_uid', 'created_at']);
+      allow delete: if isAdmin();
+    }
+
+    // Immutable admin audit logs
+    match /activity_logs/{id} {
+      allow get, list: if isAdmin();
+      allow create: if isAdmin() &&
+        isValidActivityLog(request.resource.data) &&
+        request.resource.data.admin_uid == request.auth.uid;
+      allow update, delete: if false;
+    }
+
+    // Default deny for all unmatched paths
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

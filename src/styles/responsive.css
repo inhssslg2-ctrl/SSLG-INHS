@@ -1,0 +1,602 @@
+/* =====================================================
+   INHS SSLG WEBSITE
+   RESPONSIVE STYLES
+===================================================== */
+
+
+/* ===========================
+   Large Tablets
+=========================== */
+
+@media (max-width:992px){
+
+    section{
+        padding:80px 6%;
+    }
+
+    .hero-content{
+        padding:45px;
+    }
+
+    .hero-content h1{
+        font-size:2.6rem;
+    }
+
+    .president-message{
+        gap:44px;
+    }
+
+    .president-content{
+        padding:40px 26px;
+    }
+
+    .contact-grid{
+        grid-template-columns:1fr;
+    }
+
+    .gallery-grid{
+        grid-template-columns:repeat(2,1fr);
+    }
+
+}
+/* ===========================
+   Mobile Devices
+=========================== */
+
+@media (max-width:768px){
+
+    :root{
+        --chrome-header-height:72px;
+        --chrome-header-scrolled-height:64px;
+        --chrome-gutter-x:4%;
+    }
+
+    body:not(.admin-page){
+        padding-top:var(--chrome-total-height);
+    }
+
+    #menu-toggle{
+        display:flex;
+        justify-content:center;
+        align-items:center;
+    }
+
+    nav{
+
+        position:fixed;
+
+        top:var(--chrome-total-height);
+        right:-100%;
+
+        width:280px;
+
+        height:calc(100dvh - var(--chrome-total-height));
+
+        background:white;
+
+        transition:.35s;
+
+        box-shadow:-10px 0 30px rgba(0,0,0,.15);
+
+        padding-top:30px;
+
+    }
+
+    nav.active{
+
+        right:0;
+
+    }
+
+    nav ul{
+
+        flex-direction:column;
+
+        gap:30px;
+
+    }
+
+    .brand-text span{
+
+        display:none;
+
+    }
+
+    .hero{
+
+        min-height:75vh;
+
+    }
+
+    .hero-content{
+
+        padding:35px 25px;
+
+    }
+
+    .hero-content h1{
+
+        font-size:2rem;
+
+    }
+
+    .hero-content p{
+
+        font-size:1rem;
+
+    }
+
+    .hero-buttons{
+
+        flex-direction:column;
+
+        gap:15px;
+
+    }
+
+    .btn-primary,
+    .btn-secondary{
+
+        width:100%;
+
+    }
+
+    .gallery-grid{
+
+        grid-template-columns:1fr;
+
+    }
+
+}
+
+/* ===========================
+   Small Phones
+=========================== */
+
+@media (max-width:480px){
+
+    .brand img{
+
+        width:40px;
+        height:40px;
+
+    }
+
+    .brand-text h1{
+
+        font-size:1rem;
+
+    }
+
+    .hero-content{
+
+        padding:25px 20px;
+
+    }
+
+    .hero-content h1{
+
+        font-size:1.6rem;
+
+    }
+
+    h2{
+
+        font-size:2rem;
+
+    }
+
+    .stats-container,
+    .project-grid,
+    .officer-grid{
+
+        grid-template-columns:1fr;
+
+    }
+
+}
+
+/* ===========================
+   Phone Layout Refinements
+=========================== */
+
+@media (max-width:768px){
+
+    body:not(.admin-page){
+        padding-top:var(--chrome-total-height);
+    }
+
+    section{
+        padding:70px 5%;
+    }
+
+    header{
+        height:var(--chrome-header-height);
+        padding:0 var(--chrome-gutter-x);
+        gap:8px;
+    }
+
+    header.scrolled{
+        height:var(--chrome-header-scrolled-height);
+    }
+
+    .brand{
+        min-width:0;
+        gap:6px;
+    }
+
+    .brand img{
+        width:34px;
+        height:34px;
+    }
+
+    .brand-text{
+        min-width:0;
+    }
+
+    .brand-text h1{
+        font-size:1rem;
+        white-space:nowrap;
+    }
+
+    .nav-actions{
+        margin-left:auto;
+    }
+
+    .nav-actions button:not(.student-logout),
+    #menu-toggle{
+        width:38px;
+        height:38px;
+    }
+
+    #menu-toggle{
+        flex-shrink:0;
+        cursor:pointer;
+    }
+
+    nav{
+        top:var(--chrome-total-height);
+        height:calc(100dvh - var(--chrome-total-height));
+    }
+
+    .hero{
+        height:calc(100dvh - var(--chrome-total-height));
+        min-height:560px;
+    }
+
+    .hero-content{
+        width:100%;
+        padding:25px 18px 70px;
+    }
+
+    .hero-badge{
+        display:none;
+    }
+
+    .hero-logos{
+        gap:12px;
+        margin-bottom:12px;
+    }
+
+    .hero-logos img{
+        width:62px;
+        height:62px;
+    }
+
+    .hero h1{
+        font-size:clamp(2rem,9vw,3rem);
+        letter-spacing:-1px;
+        line-height:1.1;
+    }
+
+    .hero h2{
+        font-size:clamp(1.15rem,5vw,1.7rem);
+        line-height:1.25;
+    }
+
+    .hero-subtitle{
+        max-width:330px;
+        font-size:.92rem;
+        line-height:1.5;
+        margin-bottom:20px;
+    }
+
+    #typing-text{
+        font-size:.88rem;
+        min-height:26px;
+    }
+
+    .hero-buttons{
+        width:100%;
+        gap:12px;
+        margin-top:22px;
+    }
+
+    .hero-buttons a{
+        width:min(100%,280px);
+        padding:13px 22px;
+        text-align:center;
+    }
+
+    .hero-dots{
+        bottom:28px;
+    }
+
+    .about-container,
+    .mvv-grid,
+    .contact-grid{
+        grid-template-columns:1fr;
+    }
+
+    .president-container{
+        grid-template-columns:1fr;
+        gap:40px;
+    }
+
+    .president-image{
+        width:min(300px,100%);
+    }
+
+    .president-image img{
+        width:min(320px,100%);
+        height:390px;
+    }
+
+    .president-body{
+        font-size:1rem;
+    }
+
+    .about-image img{
+        height:320px;
+    }
+
+    .mvv-grid{
+        gap:22px;
+    }
+
+}
+
+@media (max-width:480px){
+
+    .brand img{
+        width:30px;
+        height:30px;
+    }
+
+    .brand-text h1{
+        font-size:.9rem;
+    }
+
+    .hero-content{
+        padding:22px 14px 66px;
+    }
+
+    .hero-logos img{
+        width:54px;
+        height:54px;
+    }
+
+    .hero h1{
+        font-size:1.9rem;
+    }
+
+    .president-image{
+        width:min(260px,100%);
+    }
+
+    .president-image::before{
+        inset:-12px;
+        border-radius:20px;
+    }
+
+    .president-image::after{
+        bottom:-16px;
+        width:64px;
+    }
+
+    .president-image img{
+        width:min(260px,100%);
+        height:320px;
+        border-width:9px;
+    }
+
+    .president-content h2{
+        font-size:1.9rem;
+    }
+
+    .president-body{
+        font-size:.96rem;
+        line-height:1.8;
+    }
+
+    .president-signature{
+        margin-top:32px;
+    }
+
+    .about-features{
+        grid-template-columns:1fr;
+    }
+
+}
+
+@media (max-width: 768px) {
+    html, body {
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+
+    .top-banner,
+    .announcement-bar,
+    .top-bar {
+        display: none !important;
+    }
+
+    header#header {
+        position: fixed !important;
+        top: 0 !important;
+        left: 0 !important;
+        width: 100% !important;
+        z-index: 1000 !important;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 6px 10px;
+        flex-wrap: nowrap !important;
+        background: #ffffff;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        gap: 6px;
+        box-sizing: border-box;
+        height: 50px;
+    }
+
+    .hero {
+        margin-top: 0 !important;
+        padding-top: 50px !important;
+    }
+
+    .brand {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        min-width: 0;
+        flex: 1 1 auto;
+    }
+
+    .brand img {
+        height: 24px;
+        width: auto;
+        flex-shrink: 0;
+    }
+
+    .brand-text {
+        display: flex !important;
+        flex-direction: column;
+        justify-content: center;
+        min-width: 0;
+    }
+
+    .brand-text h1 {
+        font-size: 0.8rem !important;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        margin: 0 !important;
+        padding: 0 !important;
+        font-weight: 700;
+        line-height: 1.1 !important;
+        color: #000000 !important;
+    }
+
+    .brand-text span {
+        display: block !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+        font-size: 0.6rem !important;
+        color: #444444 !important;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        margin: 0 !important;
+        padding: 0 !important;
+        line-height: 1.1 !important;
+    }
+
+    .nav-actions {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        margin-left: auto;
+        flex-shrink: 0;
+    }
+
+    .student-login-link span,
+    .admin-login-link span {
+        display: none !important;
+    }
+
+    .student-login-link,
+    .admin-login-link,
+    #themeToggle {
+        width: 28px;
+        height: 28px;
+        padding: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: transparent !important;
+        border: none !important;
+        box-shadow: none !important;
+        font-size: 0.85rem;
+        color: inherit;
+    }
+
+    .menu-toggle {
+        display: flex !important;
+        align-items: center;
+        justify-content: center;
+        width: 28px;
+        height: 28px;
+        font-size: 0.95rem;
+        cursor: pointer;
+        flex-shrink: 0;
+    }
+
+    #navbar {
+        position: fixed;
+        top: 50px;
+        left: -100%;
+        width: 100%;
+        height: calc(100vh - 50px);
+        background: #ffffff;
+        transition: left 0.3s ease;
+        z-index: 999;
+    }
+
+    #navbar.active {
+        left: 0;
+    }
+
+    .card,
+.form-container,
+form,
+.dashboard-card {
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+    overflow: hidden !important;
+}
+
+form input,
+form textarea,
+form select,
+form button,
+.form-control,
+.btn {
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+}
+
+.admin-card form,
+.announcements-form,
+.dashboard-card form {
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+    padding: 0 !important;
+    margin: 0 !important;
+}
+
+.admin-card input[type="text"],
+.admin-card input[type="datetime-local"],
+.admin-card textarea,
+.admin-card select,
+.admin-card .btn,
+.admin-card button {
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+}
+}
