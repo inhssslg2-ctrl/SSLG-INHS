@@ -1,0 +1,227 @@
+/* =====================================================
+   INHS SSLG WEBSITE
+   ANNOUNCEMENTS PAGE
+===================================================== */
+
+:root {
+    --urgent-color: #dc2626;
+    --general-color: #004AAD;
+    --reminder-color: #d97706;
+}
+
+.announcements-page {
+    min-height: calc(100vh - var(--chrome-total-height));
+    width: 100%;
+    padding: 64px 8% 96px;
+    background:
+        radial-gradient(circle at 8% 18%, rgba(0, 74, 173, .08), transparent 28%),
+        radial-gradient(circle at 92% 78%, rgba(255, 193, 7, .12), transparent 25%),
+        #f8fbff;
+}
+
+.announcements-page .section-header {
+    max-width: 720px;
+    margin: 0 auto 48px;
+}
+
+/* Feed Section */
+.announcements-page .feed-section {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 0;
+    border-top: none;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+.announcements-page .feed-section::before,
+.announcements-page .feed-section::after {
+    display: none;
+}
+
+.section-title {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 2px solid rgba(0, 74, 173, .14);
+    padding-bottom: 14px;
+}
+
+.section-title h2 {
+    font-size: 1.5rem;
+    color: var(--primary);
+    font-family: 'Montserrat', sans-serif;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.section-title h2 i {
+    color: var(--primary);
+}
+
+.count-badge {
+    background: rgba(255, 193, 7, .2);
+    color: #8a6200;
+    font-size: 0.85rem;
+    padding: 5px 14px;
+    border-radius: 999px;
+    font-weight: 600;
+}
+
+/* Cards Stack */
+.card-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.announcement-item {
+    background: rgba(255, 255, 255, .95);
+    border: 1px solid rgba(0, 74, 173, .1);
+    border-left: 5px solid var(--primary);
+    border-radius: var(--radius);
+    padding: 26px 28px;
+    box-shadow: var(--shadow);
+    transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+}
+
+.announcement-item:hover,
+.message-item:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-hover);
+}
+
+.announcement-item.urgent-border {
+    border-left: 6px solid var(--urgent-color);
+}
+
+.meta-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 14px;
+}
+
+.tag {
+    font-size: 0.76rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    padding: 5px 12px;
+    border-radius: 999px;
+}
+
+.tag.urgent {
+    background: #fee2e2;
+    color: var(--urgent-color);
+}
+
+.tag.general {
+    background: rgba(0, 74, 173, .1);
+    color: var(--primary);
+}
+
+.tag.reminder {
+    background: #fef3c7;
+    color: var(--reminder-color);
+}
+
+.date {
+    font-size: 0.88rem;
+    color: var(--gray);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.announcement-item h3 {
+    font-size: 1.35rem;
+    color: var(--primary);
+    font-family: 'Montserrat', sans-serif;
+    margin-bottom: 10px;
+}
+
+.announcement-item p {
+    font-size: 1rem;
+    color: #526174;
+    line-height: 1.75;
+}
+
+.announcement-empty {
+    padding: 36px;
+    border: 1px dashed rgba(0, 74, 173, .24);
+    border-radius: 14px;
+    background: rgba(255, 255, 255, .6);
+    color: var(--gray);
+    text-align: center;
+}
+
+.announcement-error {
+    color: #b91c1c;
+}
+
+/* Dark Mode Overrides */
+body.dark .announcements-page {
+    background:
+        radial-gradient(circle at 8% 18%, rgba(96, 165, 250, .1), transparent 28%),
+        radial-gradient(circle at 92% 78%, rgba(251, 191, 36, .08), transparent 25%),
+        #111827;
+}
+
+body.dark .announcements-page .section-title {
+    border-bottom-color: rgba(148, 163, 184, .2);
+}
+
+body.dark .announcements-page .section-title h2,
+body.dark .announcements-page .section-title h2 i {
+    color: #93c5fd;
+}
+
+body.dark .announcements-page .count-badge {
+    background: rgba(251, 191, 36, .18);
+    color: #fde68a;
+}
+
+body.dark .announcements-page .announcement-item {
+    border-color: rgba(148, 163, 184, .18);
+    border-left-color: #60a5fa;
+    background: #1f2937;
+}
+
+body.dark .announcements-page .tag.general {
+    background: rgba(96, 165, 250, .18);
+    color: #93c5fd;
+}
+
+body.dark .announcements-page .announcement-item h3 {
+    color: #93c5fd;
+}
+
+body.dark .announcements-page .announcement-item p {
+    color: #cbd5e1;
+}
+
+body.dark .announcement-empty {
+    background: rgba(31, 41, 55, .6);
+    border-color: #475569;
+    color: #94a3b8;
+}
+
+@media (max-width: 768px) {
+    .announcements-page {
+        padding: 40px 5% 64px;
+    }
+
+    .announcements-page .section-title {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .announcements-page .announcement-item {
+        padding: 22px;
+    }
+}
