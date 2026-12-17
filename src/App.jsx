@@ -14,6 +14,7 @@ import FeedbackPage from './pages/FeedbackPage';
 import StudentDashboardPage from './pages/StudentDashboardPage';
 import AdminLoginPage from './pages/AdminLoginPage';
 import AdminDashboardPage from './pages/AdminDashboardPage';
+import AuthActionPage from './pages/AuthActionPage';
 
 const PAGE_TITLES = {
   '/': 'INHS SSLG | Iloilo National High School',
@@ -22,6 +23,7 @@ const PAGE_TITLES = {
   '/resolutions': 'Resolutions Passed | INHS SSLG',
   '/feedback': 'Submit Feedback | INHS SSLG',
   '/student-dashboard': 'Student Dashboard | INHS SSLG',
+  '/auth/action': 'Account Verification | INHS SSLG',
   '/admin/login': 'SSLG Admin Login',
   '/admin/dashboard': 'SSLG Admin Dashboard',
 };
@@ -66,6 +68,7 @@ export default function App() {
               <Route path="/student-dashboard" element={<StudentDashboardPage />} />
             </Route>
 
+            <Route path="/auth/action" element={<AuthActionPage />} />
             <Route path="/admin/login" element={<AdminLoginPage />} />
             <Route path="/admin/dashboard" element={<AdminDashboardPage />} />
             <Route path="/admin" element={<Navigate to="/admin/dashboard" replace />} />

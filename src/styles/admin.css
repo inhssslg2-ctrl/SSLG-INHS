@@ -802,3 +802,55 @@ body.admin-page {
         justify-content: flex-start;
     }
 }
+
+/* =====================================================
+   AUTH EMAIL ACTION HANDLER (/auth/action)
+===================================================== */
+
+.auth-action-card {
+    text-align: center;
+}
+
+.auth-action-card .admin-form {
+    text-align: left;
+}
+
+.auth-action-icon {
+    width: 56px;
+    height: 56px;
+    margin: 0 auto 14px;
+    border-radius: 16px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    background: var(--surface-subtle);
+    color: var(--primary);
+}
+
+.auth-action-icon.is-success {
+    background: rgba(16, 185, 129, 0.14);
+    color: #059669;
+}
+
+.auth-action-icon.is-error {
+    background: var(--status-error-bg);
+    color: var(--status-error);
+}
+
+.auth-action-status-box {
+    margin-bottom: 20px;
+    padding: 12px 14px;
+    border-radius: 10px;
+    font-size: 0.85rem;
+    line-height: 1.55;
+    border: 1px solid var(--border-subtle);
+    background: var(--surface-subtle);
+    color: var(--text-body);
+}
+
+.auth-action-status-box.is-error {
+    border-color: var(--status-error-border);
+    background: var(--status-error-bg);
+    color: var(--status-error);
+}

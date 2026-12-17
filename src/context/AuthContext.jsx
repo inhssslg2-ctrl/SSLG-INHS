@@ -252,8 +252,10 @@ export function AuthProvider({ children }) {
           initialGateCheckedRef.current = true;
           const alreadyDismissed =
             safeGetSessionItem('sslg_gate_dismissed') === '1';
-          const isAdminRoute = window.location.pathname.startsWith('/admin');
-          if (!alreadyDismissed && !isAdminRoute) {
+          const isStandaloneAuthRoute =
+            window.location.pathname.startsWith('/admin') ||
+            window.location.pathname.startsWith('/auth/');
+          if (!alreadyDismissed && !isStandaloneAuthRoute) {
             setGateDismissible(false);
             setGateView('welcome');
             setGateOpen(true);
@@ -284,8 +286,10 @@ export function AuthProvider({ children }) {
             initialGateCheckedRef.current = true;
             const alreadyDismissed =
               safeGetSessionItem('sslg_gate_dismissed') === '1';
-            const isAdminRoute = window.location.pathname.startsWith('/admin');
-            if (!alreadyDismissed && !isAdminRoute) {
+            const isStandaloneAuthRoute =
+              window.location.pathname.startsWith('/admin') ||
+              window.location.pathname.startsWith('/auth/');
+            if (!alreadyDismissed && !isStandaloneAuthRoute) {
               setGateDismissible(false);
               setGateView('welcome');
               setGateOpen(true);
@@ -301,24 +305,26 @@ export function AuthProvider({ children }) {
           initialGateCheckedRef.current = true;
           const alreadyDismissed =
             safeGetSessionItem('sslg_gate_dismissed') === '1';
-          const isAdminRoute = window.location.pathname.startsWith('/admin');
+          const isStandaloneAuthRoute =
+            window.location.pathname.startsWith('/admin') ||
+            window.location.pathname.startsWith('/auth/');
 
           if (latestAdmin) {
             safeSetStorage(localStorage, 'sslg_admin_logged_in', '1');
-            if (!alreadyDismissed && !isAdminRoute) {
+            if (!alreadyDismissed && !isStandaloneAuthRoute) {
               dismissGate(
                 'Admin session restored',
                 `Welcome back, ${latestAdmin.username || 'administrator'}.`
               );
             }
           } else if (latestStudent) {
-            if (!alreadyDismissed && !isAdminRoute) {
+            if (!alreadyDismissed && !isStandaloneAuthRoute) {
               dismissGate(
                 'Student session restored',
                 `Welcome back, ${latestStudent.full_name || 'student'}.`
               );
             }
-          } else if (!alreadyDismissed && !isAdminRoute) {
+          } else if (!alreadyDismissed && !isStandaloneAuthRoute) {
             setGateDismissible(false);
             setGateView('welcome');
             setGateOpen(true);

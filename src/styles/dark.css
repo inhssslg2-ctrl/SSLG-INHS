@@ -547,3 +547,24 @@ body.dark .resend-verification-btn:hover:not(:disabled) {
     background: #1e3a8a;
     color: #ffffff;
 }
+
+body.dark .auth-action-icon {
+    background: #172238;
+    color: #93c5fd;
+}
+
+body.dark .auth-action-icon.is-success {
+    background: rgba(110, 231, 183, 0.16);
+    color: var(--status-success);
+}
+
+body.dark .auth-action-icon.is-error {
+    background: var(--status-error-bg);
+    color: var(--status-error);
+}
+
+body.dark .auth-action-status-box.is-loading {
+    background: #172238;
+    border-color: rgba(147, 197, 253, 0.24);
+    color: #cbd5e1;
+}
