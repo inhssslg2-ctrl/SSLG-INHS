@@ -85,7 +85,6 @@ export default function Header() {
     BANNER_MESSAGES[pathname] ||
     '📢 Welcome to the Official INHS SSLG Website • Stay updated with the latest announcements and events.';
 
-  const isHome = pathname === '/';
   const isStudentDashboard = pathname === '/student-dashboard';
 
   return (
@@ -113,7 +112,7 @@ export default function Header() {
             decoding="sync"
           />
           <div className="brand-text">
-            <h1>{isHome ? 'SSLG StudentSphere' : 'INHS SSLG'}</h1>
+            <h1>SSLG StudentSphere</h1>
             <span>Official Student Government</span>
           </div>
         </Link>

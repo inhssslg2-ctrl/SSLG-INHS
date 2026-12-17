@@ -4,6 +4,7 @@ import { doc, getDoc } from 'firebase/firestore';
 import { db } from '../firebase';
 import { useTheme } from '../context/ThemeContext';
 import { useAuth } from '../context/AuthContext';
+import PasswordInput from '../components/PasswordInput';
 
 export default function AdminLoginPage() {
   const navigate = useNavigate();
@@ -89,17 +90,7 @@ export default function AdminLoginPage() {
       <p className="admin-subtitle">INHS Supreme Secondary Learner Government</p>
 
       {needsBootstrap && (
-        <p
-          style={{
-            marginBottom: '18px',
-            padding: '11px 13px',
-            borderLeft: '4px solid #004AAD',
-            borderRadius: '6px',
-            background: isDark ? '#172238' : '#eff6ff',
-            color: isDark ? '#bfdbfe' : '#00357A',
-            fontSize: '0.82rem',
-          }}
-        >
+        <p className="admin-info-banner">
           <strong>First-time setup:</strong> Sign in with a username (e.g.{' '}
           <code>admin</code>) and an 8+ character password to create the initial SSLG
           President account and seed default website records.
@@ -127,8 +118,7 @@ export default function AdminLoginPage() {
 
         <label>
           Password
-          <input
-            type="password"
+          <PasswordInput
             name="password"
             required
             autoComplete="current-password"

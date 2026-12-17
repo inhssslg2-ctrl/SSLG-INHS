@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Navigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import PasswordInput from '../components/PasswordInput';
 
 export default function StudentDashboardPage() {
   const { studentProfile, adminProfile, authLoading, changeStudentPassword } = useAuth();
@@ -13,11 +14,13 @@ export default function StudentDashboardPage() {
 
   if (authLoading) {
     return (
-      <main className="student-dashboard">
-        <section className="dashboard-heading">
-          <p className="section-kicker">Student area</p>
-          <h2>Loading your dashboard…</h2>
-        </section>
+      <main className="student-dashboard-page">
+        <div className="student-dashboard">
+          <section className="dashboard-heading">
+            <p className="section-kicker">Student area</p>
+            <h2>Loading your dashboard…</h2>
+          </section>
+        </div>
       </main>
     );
   }
@@ -43,6 +46,14 @@ export default function StudentDashboardPage() {
       return;
     }
 
+    if (newPassword === currentPassword) {
+      setStatus({
+        message: 'New password must be different from your current password.',
+        isError: true,
+      });
+      return;
+    }
+
     setBusy(true);
     try {
       await changeStudentPassword(currentPassword, newPassword);
@@ -64,8 +75,9 @@ export default function StudentDashboardPage() {
   };
 
   return (
-    <main className="student-dashboard">
-      <section className="dashboard-heading">
+    <main className="student-dashboard-page">
+      <div className="student-dashboard">
+        <section className="dashboard-heading">
         <p className="section-kicker">Student area</p>
         <h2>
           Welcome, <span>{studentProfile.full_name}</span>.
@@ -129,10 +141,9 @@ export default function StudentDashboardPage() {
 
           <label htmlFor="currentPassword">
             Current password
-            <input
+            <PasswordInput
               id="currentPassword"
               name="currentPassword"
-              type="password"
               autoComplete="current-password"
               placeholder="Enter your current password"
               value={currentPassword}
@@ -145,10 +156,9 @@ export default function StudentDashboardPage() {
           <div className="password-new">
             <label htmlFor="newPassword">
               New password
-              <input
+              <PasswordInput
                 id="newPassword"
                 name="newPassword"
-                type="password"
                 minLength={8}
                 autoComplete="new-password"
                 placeholder="At least 8 characters"
@@ -161,10 +171,9 @@ export default function StudentDashboardPage() {
 
             <label htmlFor="confirmNewPassword">
               Confirm new password
-              <input
+              <PasswordInput
                 id="confirmNewPassword"
                 name="confirmPassword"
-                type="password"
                 minLength={8}
                 autoComplete="new-password"
                 placeholder="Re-enter your password"
@@ -195,6 +204,7 @@ export default function StudentDashboardPage() {
           </p>
         </form>
       </section>
+      </div>
     </main>
   );
 }

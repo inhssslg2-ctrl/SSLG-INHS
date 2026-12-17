@@ -39,14 +39,13 @@ function ScrollAndTitleManager() {
 }
 
 function PublicLayout() {
-  const { pathname } = useLocation();
   return (
     <>
       <PageLoader />
       <AccessGate />
       <Header />
       <Outlet />
-      <Footer isHome={pathname === '/'} />
+      <Footer />
     </>
   );
 }

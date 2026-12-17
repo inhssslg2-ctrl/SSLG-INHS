@@ -1,6 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { useAuth } from '../context/AuthContext';
+import PasswordInput from './PasswordInput';
+import {
+  SCHOOL_EMAIL_DOMAIN,
+  SCHOOL_EMAIL_SUFFIX,
+  normalizeSchoolEmail,
+  normalizeStudentId,
+  useAuth,
+} from '../context/AuthContext';
 import { GRADE_LEVELS, INHS_PROGRAMS } from '../data/seedData';
 
 export default function AccessGate() {
@@ -13,6 +20,8 @@ export default function AccessGate() {
     toast,
     loginStudent,
     registerStudent,
+    resendStudentVerification,
+    sendStudentPasswordReset,
   } = useAuth();
 
   const dialogRef = useRef(null);
@@ -22,6 +31,7 @@ export default function AccessGate() {
   const loginPasswordRef = useRef(null);
   const registerNameRef = useRef(null);
   const registerFormRef = useRef(null);
+  const resetIdentifierRef = useRef(null);
   const previousActiveElementRef = useRef(null);
   const wasOpenRef = useRef(false);
 
@@ -29,18 +39,26 @@ export default function AccessGate() {
   const [loginStudentId, setLoginStudentId] = useState('');
   const [loginPassword, setLoginPassword] = useState('');
   const [loginBusy, setLoginBusy] = useState(false);
+  const [resendBusy, setResendBusy] = useState(false);
+  const [loginNeedsVerification, setLoginNeedsVerification] = useState(false);
   const [loginStatus, setLoginStatus] = useState({ message: '', type: '' });
 
   // Register form state
   const [regName, setRegName] = useState('');
   const [regStudentId, setRegStudentId] = useState('');
-  const [regEmail, setRegEmail] = useState('');
+  const [regEmailLocal, setRegEmailLocal] = useState('');
+  const [regEmailError, setRegEmailError] = useState('');
   const [regProgram, setRegProgram] = useState('');
   const [regGradeLevel, setRegGradeLevel] = useState('');
   const [regPassword, setRegPassword] = useState('');
   const [regConfirmPassword, setRegConfirmPassword] = useState('');
   const [regBusy, setRegBusy] = useState(false);
   const [regStatus, setRegStatus] = useState({ message: '', type: '' });
+
+  // Reset password form state
+  const [resetIdentifier, setResetIdentifier] = useState('');
+  const [resetBusy, setResetBusy] = useState(false);
+  const [resetStatus, setResetStatus] = useState({ message: '', type: '' });
 
   const focusViewElement = (view, hasPrefilledId = false) => {
     window.requestAnimationFrame(() => {
@@ -54,6 +72,8 @@ export default function AccessGate() {
           registerFormRef.current.scrollTop = 0;
         }
         registerNameRef.current?.focus({ preventScroll: true });
+      } else if (view === 'reset') {
+        resetIdentifierRef.current?.focus({ preventScroll: true });
       } else {
         (studentButtonRef.current || guestButtonRef.current || dialogRef.current)?.focus({
           preventScroll: true,
@@ -64,7 +84,13 @@ export default function AccessGate() {
 
   const switchView = (nextView, nextLoginMessage = null, hasPrefilledId = false) => {
     setLoginStatus(nextLoginMessage || { message: '', type: '' });
+    setLoginNeedsVerification(false);
     setRegStatus({ message: '', type: '' });
+    setRegEmailError('');
+    setResetStatus({ message: '', type: '' });
+    if (nextView === 'reset' && loginStudentId.trim()) {
+      setResetIdentifier(loginStudentId.trim());
+    }
     setGateView(nextView);
     focusViewElement(nextView, hasPrefilledId);
   };
@@ -87,6 +113,8 @@ export default function AccessGate() {
             registerFormRef.current.scrollTop = 0;
           }
           registerNameRef.current?.focus({ preventScroll: true });
+        } else if (gateView === 'reset') {
+          resetIdentifierRef.current?.focus({ preventScroll: true });
         } else {
           (guestButtonRef.current || dialogRef.current)?.focus({
             preventScroll: true,
@@ -184,9 +212,38 @@ export default function AccessGate() {
     }
   };
 
+  const handleEmailLocalChange = (rawValue) => {
+    const trimmed = String(rawValue || '').replace(/\s+/g, '');
+    if (!trimmed.includes('@')) {
+      setRegEmailLocal(trimmed.toLowerCase());
+      setRegEmailError('');
+      return;
+    }
+
+    const parts = trimmed.split('@');
+    const cleanLocal = parts[0].toLowerCase();
+    const domainPart = parts.slice(1).join('@').toLowerCase();
+
+    if (domainPart === SCHOOL_EMAIL_DOMAIN) {
+      setRegEmailLocal(cleanLocal);
+      setRegEmailError('');
+      return;
+    }
+
+    if (domainPart === '' || SCHOOL_EMAIL_DOMAIN.startsWith(domainPart)) {
+      setRegEmailLocal(trimmed.toLowerCase());
+      setRegEmailError('');
+      return;
+    }
+
+    setRegEmailLocal(cleanLocal);
+    setRegEmailError(`Only ${SCHOOL_EMAIL_SUFFIX} school emails are allowed.`);
+  };
+
   const handleLoginSubmit = async (e) => {
     e.preventDefault();
     setLoginBusy(true);
+    setLoginNeedsVerification(false);
     setLoginStatus({ message: 'Signing you in…', type: '' });
 
     try {
@@ -198,8 +255,11 @@ export default function AccessGate() {
         `Welcome back, ${student.full_name || 'student'}!`
       );
     } catch (err) {
+      if (err?.code === 'auth/email-not-verified') {
+        setLoginNeedsVerification(true);
+      }
       setLoginStatus({
-        message: err?.message || 'Invalid Student ID or password.',
+        message: err?.message || 'Invalid Student ID/email or password.',
         type: 'error',
       });
     } finally {
@@ -207,8 +267,62 @@ export default function AccessGate() {
     }
   };
 
+  const handleResendVerification = async () => {
+    setResendBusy(true);
+    setLoginStatus({ message: 'Sending verification email…', type: '' });
+
+    try {
+      const result = await resendStudentVerification(loginStudentId, loginPassword);
+      if (result.alreadyVerified) {
+        setLoginNeedsVerification(false);
+        setLoginStatus({
+          message:
+            'Your email is already verified! Click "Continue to student access" to sign in.',
+          type: 'success',
+        });
+      } else {
+        setLoginStatus({
+          message: `Verification email sent to ${result.email}! Check your inbox (and spam folder).`,
+          type: 'success',
+        });
+      }
+    } catch (err) {
+      setLoginStatus({
+        message: err?.message || 'Unable to resend verification email right now.',
+        type: 'error',
+      });
+    } finally {
+      setResendBusy(false);
+    }
+  };
+
   const handleRegisterSubmit = async (e) => {
     e.preventDefault();
+
+    if (regEmailError) {
+      setRegStatus({ message: regEmailError, type: 'error' });
+      return;
+    }
+
+    if (!normalizeStudentId(regStudentId)) {
+      setRegStatus({
+        message: 'Student ID may only contain letters, numbers, and hyphens.',
+        type: 'error',
+      });
+      return;
+    }
+
+    let fullEmail;
+    try {
+      fullEmail = normalizeSchoolEmail(regEmailLocal);
+    } catch (err) {
+      setRegStatus({
+        message: err?.message || `Please enter a valid ${SCHOOL_EMAIL_SUFFIX} email.`,
+        type: 'error',
+      });
+      return;
+    }
+
     if (regPassword.length < 8) {
       setRegStatus({
         message: 'Password must be at least 8 characters.',
@@ -225,11 +339,10 @@ export default function AccessGate() {
     setRegStatus({ message: 'Creating your student account…', type: '' });
 
     try {
-      const createdId = regStudentId.trim();
-      await registerStudent({
+      const result = await registerStudent({
         name: regName,
-        studentId: createdId,
-        email: regEmail,
+        studentId: regStudentId,
+        email: fullEmail,
         specialProgram: regProgram,
         gradeLevel: regGradeLevel,
         password: regPassword,
@@ -238,20 +351,26 @@ export default function AccessGate() {
       // Reset register fields & switch to login prefilled with Student ID
       setRegName('');
       setRegStudentId('');
-      setRegEmail('');
+      setRegEmailLocal('');
+      setRegEmailError('');
       setRegProgram('');
       setRegGradeLevel('');
       setRegPassword('');
       setRegConfirmPassword('');
-      setLoginStudentId(createdId);
+      setLoginStudentId(result.studentId);
       switchView(
         'login',
         {
-          message: 'Registration successful. You can now sign in.',
+          message: result.verificationEmailSent
+            ? `Account created! We sent a verification link to ${result.email}. Verify your email before signing in.`
+            : `Account created for ${result.email}. Please use "Resend verification email" below to verify your email before signing in.`,
           type: 'success',
         },
-        Boolean(createdId)
+        Boolean(result.studentId)
       );
+      if (!result.verificationEmailSent) {
+        setLoginNeedsVerification(true);
+      }
     } catch (err) {
       setRegStatus({
         message: err?.message || 'Could not complete registration.',
@@ -259,6 +378,28 @@ export default function AccessGate() {
       });
     } finally {
       setRegBusy(false);
+    }
+  };
+
+  const handleResetSubmit = async (e) => {
+    e.preventDefault();
+    setResetBusy(true);
+    setResetStatus({ message: 'Sending password reset link…', type: '' });
+
+    try {
+      await sendStudentPasswordReset(resetIdentifier);
+      setResetStatus({
+        message:
+          'If an account matches that Student ID or school email, a password reset link has been sent. Check your inbox and spam folder.',
+        type: 'success',
+      });
+    } catch (err) {
+      setResetStatus({
+        message: err?.message || 'Unable to send password reset email right now.',
+        type: 'error',
+      });
+    } finally {
+      setResetBusy(false);
     }
   };
 
@@ -290,6 +431,8 @@ export default function AccessGate() {
               ? 'loginTitle'
               : gateView === 'register'
               ? 'registerTitle'
+              : gateView === 'reset'
+              ? 'resetTitle'
               : 'dialogTitle'
           }
           aria-describedby={
@@ -297,6 +440,8 @@ export default function AccessGate() {
               ? 'loginDescription'
               : gateView === 'register'
               ? 'registerDescription'
+              : gateView === 'reset'
+              ? 'resetDescription'
               : 'dialogDescription'
           }
           tabIndex={-1}
@@ -451,38 +596,58 @@ export default function AccessGate() {
                   onSubmit={handleLoginSubmit}
                 >
                   <label htmlFor="studentId">
-                    Student ID
+                    Student ID or School email
                     <input
                       ref={loginStudentIdRef}
                       id="studentId"
                       name="studentId"
                       type="text"
                       autoComplete="username"
-                      placeholder="Enter your student ID"
+                      placeholder="Enter your student ID or @iloilonhs.edu.ph email"
                       value={loginStudentId}
-                      onChange={(e) => setLoginStudentId(e.target.value)}
-                      disabled={loginBusy}
+                      onChange={(e) => {
+                        setLoginStudentId(e.target.value);
+                        if (loginNeedsVerification) setLoginNeedsVerification(false);
+                      }}
+                      disabled={loginBusy || resendBusy}
                       required
                     />
                   </label>
 
                   <label htmlFor="studentPassword">
                     Password
-                    <input
-                      ref={loginPasswordRef}
+                    <PasswordInput
+                      inputRef={loginPasswordRef}
                       id="studentPassword"
                       name="password"
-                      type="password"
                       autoComplete="current-password"
                       placeholder="Enter your password"
                       value={loginPassword}
-                      onChange={(e) => setLoginPassword(e.target.value)}
-                      disabled={loginBusy}
+                      onChange={(e) => {
+                        setLoginPassword(e.target.value);
+                        if (loginNeedsVerification) setLoginNeedsVerification(false);
+                      }}
+                      disabled={loginBusy || resendBusy}
                       required
                     />
                   </label>
 
-                  <button className="login-submit" type="submit" disabled={loginBusy}>
+                  <div className="login-form-utility-row">
+                    <button
+                      type="button"
+                      className="login-inline-link"
+                      disabled={loginBusy || resendBusy}
+                      onClick={() => switchView('reset')}
+                    >
+                      Forgot password?
+                    </button>
+                  </div>
+
+                  <button
+                    className="login-submit"
+                    type="submit"
+                    disabled={loginBusy || resendBusy}
+                  >
                     {loginBusy ? 'Signing you in…' : 'Continue to student access'}
                   </button>
                 </form>
@@ -495,6 +660,22 @@ export default function AccessGate() {
                 >
                   {loginStatus.message}
                 </p>
+
+                {loginNeedsVerification && (
+                  <button
+                    type="button"
+                    className="resend-verification-btn"
+                    disabled={loginBusy || resendBusy}
+                    onClick={handleResendVerification}
+                  >
+                    <i className="fa-regular fa-envelope" aria-hidden="true"></i>
+                    <span>
+                      {resendBusy
+                        ? 'Sending verification email…'
+                        : 'Resend verification email'}
+                    </span>
+                  </button>
+                )}
 
                 <button
                   className="form-switch"
@@ -562,17 +743,44 @@ export default function AccessGate() {
 
                   <label htmlFor="registerEmail">
                     School email
-                    <input
-                      id="registerEmail"
-                      name="email"
-                      type="email"
-                      autoComplete="email"
-                      placeholder="you@iloilonhs.edu.ph"
-                      value={regEmail}
-                      onChange={(e) => setRegEmail(e.target.value)}
-                      disabled={regBusy}
-                      required
-                    />
+                    <div className="email-domain-field">
+                      <input
+                        id="registerEmail"
+                        name="email"
+                        type="text"
+                        inputMode="email"
+                        autoCapitalize="none"
+                        autoCorrect="off"
+                        spellCheck={false}
+                        autoComplete="username"
+                        placeholder="juan.delacruz"
+                        aria-describedby={
+                          regEmailError
+                            ? 'registerEmailSuffix registerEmailError'
+                            : 'registerEmailSuffix'
+                        }
+                        aria-invalid={regEmailError ? 'true' : undefined}
+                        value={regEmailLocal}
+                        onChange={(e) => handleEmailLocalChange(e.target.value)}
+                        disabled={regBusy}
+                        required
+                      />
+                      <span
+                        id="registerEmailSuffix"
+                        className="email-domain-suffix"
+                      >
+                        {SCHOOL_EMAIL_SUFFIX}
+                      </span>
+                    </div>
+                    {regEmailError && (
+                      <span
+                        id="registerEmailError"
+                        className="field-inline-error"
+                        role="alert"
+                      >
+                        {regEmailError}
+                      </span>
+                    )}
                   </label>
 
                   <label htmlFor="registerProgram">
@@ -622,10 +830,9 @@ export default function AccessGate() {
 
                   <label htmlFor="registerPassword">
                     Create password
-                    <input
+                    <PasswordInput
                       id="registerPassword"
                       name="password"
-                      type="password"
                       minLength={8}
                       autoComplete="new-password"
                       placeholder="At least 8 characters"
@@ -638,10 +845,9 @@ export default function AccessGate() {
 
                   <label htmlFor="registerConfirmPassword">
                     Confirm password
-                    <input
+                    <PasswordInput
                       id="registerConfirmPassword"
                       name="confirmPassword"
-                      type="password"
                       minLength={8}
                       autoComplete="new-password"
                       placeholder="Re-enter your password"
@@ -674,6 +880,59 @@ export default function AccessGate() {
                   <i className="fa-solid fa-right-to-bracket" aria-hidden="true"></i>
                   <span>Already registered? Login instead</span>
                 </button>
+              </div>
+            )}
+
+            {gateView === 'reset' && (
+              <div className="reset-view">
+                <button
+                  className="login-back"
+                  type="button"
+                  onClick={() => switchView('login')}
+                >
+                  <i className="fa-solid fa-arrow-left" aria-hidden="true"></i>
+                  <span>Back to student login</span>
+                </button>
+
+                <h2 id="resetTitle">Reset password</h2>
+                <p id="resetDescription">
+                  Enter your Student ID or INHS school email and we’ll send a reset link.
+                </p>
+
+                <form
+                  className="login-form"
+                  aria-busy={resetBusy ? 'true' : undefined}
+                  onSubmit={handleResetSubmit}
+                >
+                  <label htmlFor="resetIdentifier">
+                    Student ID or School email
+                    <input
+                      ref={resetIdentifierRef}
+                      id="resetIdentifier"
+                      name="identifier"
+                      type="text"
+                      autoComplete="username"
+                      placeholder="Student ID or you@iloilonhs.edu.ph"
+                      value={resetIdentifier}
+                      onChange={(e) => setResetIdentifier(e.target.value)}
+                      disabled={resetBusy}
+                      required
+                    />
+                  </label>
+
+                  <button className="login-submit" type="submit" disabled={resetBusy}>
+                    {resetBusy ? 'Sending reset link…' : 'Send reset link'}
+                  </button>
+                </form>
+
+                <p
+                  className={`login-status${
+                    resetStatus.type ? ` is-${resetStatus.type}` : ''
+                  }`}
+                  aria-live="polite"
+                >
+                  {resetStatus.message}
+                </p>
               </div>
             )}
           </div>

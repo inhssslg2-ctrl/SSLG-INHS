@@ -53,7 +53,7 @@
 
 @media (max-width:992px){
 
-    :is(.president-message, .president, .statistics, .projects, .about, .mission-values, .officers-preview, .gallery-preview, .contact, .feedback){
+    :is(.president-message, .president, .statistics, .projects, .about, .mission-values, .officers-preview, .gallery-preview, .contact){
         padding:80px 6%;
     }
 
@@ -113,7 +113,7 @@
         padding-top:var(--chrome-total-height);
     }
 
-    :is(.president-message, .president, .statistics, .projects, .about, .mission-values, .officers-preview, .gallery-preview, .contact, .feedback){
+    :is(.president-message, .president, .statistics, .projects, .about, .mission-values, .officers-preview, .gallery-preview, .contact){
         padding:70px 5%;
     }
 

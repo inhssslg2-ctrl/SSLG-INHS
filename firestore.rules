@@ -30,7 +30,7 @@ rules_version = '2';
 //      - uid: string (required, matches {uid}, immutable) - Firebase Auth UID
 //      - full_name: string (required, 1..150 chars) - student full name
 //      - student_id: string (required, 1..50 chars, immutable for student) - school student ID
-//      - email: string (required, 4..180 chars, valid email, immutable for student) - student email
+//      - email: string (required, 4..180 chars, valid email; @iloilonhs.edu.ph on create, immutable for student) - student email
 //      - special_program: string (required, 0..100 chars) - program name (e.g., STE, SPA, Regular)
 //      - grade_level: string (1..30 chars) | int (7..12) (required) - student grade level
 //      - feedback_count: int (required, 0..5 for students) - number of submitted complaints/feedback
@@ -41,7 +41,7 @@ rules_version = '2';
 //    Fields:
 //      - student_id: string (required, matches {studentId}, 1..50 chars) - student ID key
 //      - uid: string (required, 1..128 chars) - mapped Firebase Auth UID
-//      - email: string (required, 4..180 chars, valid email) - mapped login email
+//      - email: string (required, 4..180 chars, valid email; @iloilonhs.edu.ph on create) - mapped login email
 //
 // 6. Collection: announcements/{id}
 //    Fields:
@@ -152,6 +152,11 @@ service cloud.firestore {
         email.size() > 3 &&
         email.size() <= 180 &&
         email.matches("^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$");
+    }
+
+    function isInhsSchoolEmail(email) {
+      return isValidEmail(email) &&
+        email.lower().matches("^[a-z0-9._%+-]+@iloilonhs\\.edu\\.ph$");
     }
 
     function isValidDateOrTimestamp(val) {
@@ -414,6 +419,7 @@ service cloud.firestore {
       allow list: if isAdmin();
       allow create: if isOwner(uid) &&
         isValidStudent(request.resource.data, uid) &&
+        isInhsSchoolEmail(request.resource.data.email) &&
         request.resource.data.feedback_count == 0;
       allow update: if isValidStudent(request.resource.data, uid) && (
         (
@@ -438,6 +444,7 @@ service cloud.firestore {
       allow create: if isSignedIn() &&
         !exists(/databases/$(database)/documents/student_id_lookup/$(studentId)) &&
         isValidStudentIdLookup(request.resource.data, studentId) &&
+        isInhsSchoolEmail(request.resource.data.email) &&
         request.resource.data.uid == request.auth.uid;
       allow update: if isAdmin() &&
         isValidStudentIdLookup(request.resource.data, studentId);

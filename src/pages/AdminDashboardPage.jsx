@@ -15,6 +15,7 @@ import { db } from '../firebase';
 import { useTheme } from '../context/ThemeContext';
 import { useAuth } from '../context/AuthContext';
 import { ADMIN_ROLES, GRADE_LEVELS, INHS_PROGRAMS } from '../data/seedData';
+import PasswordInput from '../components/PasswordInput';
 
 const MAX_PROFILE_IMAGE_CHARS = 750000;
 
@@ -724,8 +725,8 @@ export default function AdminDashboardPage() {
                   />
                 </label>
 
-                <div style={{ display: 'flex', gap: '10px' }}>
-                  <button className="admin-button" type="submit" style={{ flex: 1 }}>
+                <div className="admin-form-actions">
+                  <button className="admin-button" type="submit">
                     {annId ? 'Update record' : 'Add record'}
                   </button>
                   {annId && (
@@ -765,6 +766,7 @@ export default function AdminDashboardPage() {
                         Edit
                       </button>
                       <button
+                        className="admin-btn-danger"
                         type="button"
                         onClick={() =>
                           handleDeleteRecord('announcements', item.id, item.title)
@@ -835,8 +837,8 @@ export default function AdminDashboardPage() {
                   />
                 </label>
 
-                <div style={{ display: 'flex', gap: '10px' }}>
-                  <button className="admin-button" type="submit" style={{ flex: 1 }}>
+                <div className="admin-form-actions">
+                  <button className="admin-button" type="submit">
                     {profId ? 'Update record' : 'Add record'}
                   </button>
                   {profId && (
@@ -873,6 +875,7 @@ export default function AdminDashboardPage() {
                         Edit
                       </button>
                       <button
+                        className="admin-btn-danger"
                         type="button"
                         onClick={() =>
                           handleDeleteRecord('profiles', item.id, item.full_name)
@@ -936,8 +939,8 @@ export default function AdminDashboardPage() {
                   />
                 </label>
 
-                <div style={{ display: 'flex', gap: '10px' }}>
-                  <button className="admin-button" type="submit" style={{ flex: 1 }}>
+                <div className="admin-form-actions">
+                  <button className="admin-button" type="submit">
                     {resId ? 'Update record' : 'Add record'}
                   </button>
                   {resId && (
@@ -975,6 +978,7 @@ export default function AdminDashboardPage() {
                         Edit
                       </button>
                       <button
+                        className="admin-btn-danger"
                         type="button"
                         onClick={() =>
                           handleDeleteRecord(
@@ -1027,8 +1031,7 @@ export default function AdminDashboardPage() {
                 {!admEditId && (
                   <label>
                     Password
-                    <input
-                      type="password"
+                    <PasswordInput
                       name="password"
                       minLength={8}
                       placeholder="At least 8 characters"
@@ -1039,8 +1042,8 @@ export default function AdminDashboardPage() {
                   </label>
                 )}
 
-                <div style={{ display: 'flex', gap: '10px' }}>
-                  <button className="admin-button" type="submit" style={{ flex: 1 }}>
+                <div className="admin-form-actions">
+                  <button className="admin-button" type="submit">
                     {admEditId ? 'Update role' : 'Add record'}
                   </button>
                   {admEditId && (
@@ -1078,6 +1081,7 @@ export default function AdminDashboardPage() {
                       </button>
                       {item.id !== adminProfile.uid && (
                         <button
+                          className="admin-btn-danger"
                           type="button"
                           onClick={() =>
                             handleDeleteRecord('admins', item.id, item.username)
@@ -1161,6 +1165,7 @@ export default function AdminDashboardPage() {
                         Next status
                       </button>
                       <button
+                        className="admin-btn-danger"
                         type="button"
                         onClick={() =>
                           handleDeleteRecord('complaints', item.id, item.subject)
@@ -1206,7 +1211,7 @@ export default function AdminDashboardPage() {
                 <h2>INHS Students</h2>
                 <button
                   type="button"
-                  className="admin-button admin-button-secondary"
+                  className="admin-button admin-button-danger"
                   id="deleteSelectedStudentsBtn"
                   onClick={handleDeleteSelectedStudents}
                 >

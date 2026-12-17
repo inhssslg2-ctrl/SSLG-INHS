@@ -60,12 +60,45 @@ select{
     --gray:#6B7280;
     --dark:#1F2937;
 
-    --shadow:0 12px 35px rgba(0,0,0,.08);
-    --shadow-hover:0 20px 45px rgba(0,0,0,.15);
+    --surface-page:#f8fbff;
+    --surface-page-bg:
+        radial-gradient(circle at 8% 18%, rgba(0,74,173,.09), transparent 28%),
+        radial-gradient(circle at 92% 78%, rgba(255,193,7,.12), transparent 25%),
+        #f8fbff;
+    --surface-card:rgba(255,255,255,.95);
+    --surface-subtle:#f6f8fc;
+    --surface-input:#fbfdff;
+
+    --border-subtle:rgba(0,74,173,.12);
+    --border-hover:rgba(0,74,173,.28);
+    --border-input:#d5dfed;
+    --focus-ring:rgba(0,74,173,.14);
+
+    --heading-color:#004AAD;
+    --text-primary:#1F2937;
+    --text-body:#526174;
+    --text-muted:#6B7280;
+
+    --btn-primary-bg:#004AAD;
+    --btn-primary-hover:#00357A;
+
+    --status-success:#087f5b;
+    --status-error:#b91c1c;
+    --status-error-bg:#fef2f2;
+    --status-error-border:#fecaca;
+    --status-warning:#9a3412;
+
+    --shadow:0 12px 32px rgba(0,45,100,.08);
+    --shadow-hover:0 20px 42px rgba(0,45,100,.14);
 
     --radius:18px;
+    --radius-input:10px;
+    --radius-btn:10px;
 
-    --transition:.35s ease;
+    --page-pad-y:64px;
+    --page-pad-x:clamp(20px,6%,8%);
+
+    --transition:.3s ease;
 
     --president-body-text:#526174;
     --president-border:rgba(0,74,173,.12);
@@ -108,9 +141,9 @@ body{
 
     font-family:'Poppins',sans-serif;
 
-    background:var(--light);
+    background:var(--surface-page);
 
-    color:var(--dark);
+    color:var(--text-primary);
 
     line-height:1.7;
 
@@ -144,13 +177,13 @@ h2{
 
     font-size:2.5rem;
 
-    color:var(--primary);
+    color:var(--heading-color);
 
 }
 
 p{
 
-    color:#555;
+    color:var(--text-body);
 
 }
 
@@ -158,7 +191,7 @@ p{
    HOME & FEEDBACK SECTIONS
 ===================================================== */
 
-:is(.president-message, .president, .statistics, .projects, .about, .mission-values, .officers-preview, .gallery-preview, .contact, .feedback){
+:is(.president-message, .president, .statistics, .projects, .about, .mission-values, .officers-preview, .gallery-preview, .contact){
 
     padding:90px 8%;
 
@@ -172,7 +205,9 @@ p{
 
     text-align:center;
 
-    margin-bottom:70px;
+    max-width:740px;
+
+    margin:0 auto 56px;
 
 }
 
@@ -186,9 +221,9 @@ p{
 
     background:rgba(0,74,173,.08);
 
-    color:var(--primary);
+    color:var(--heading-color);
 
-    border:1px solid rgba(0,74,173,.14);
+    border:1px solid var(--border-subtle);
 
     border-radius:999px;
 
@@ -214,17 +249,21 @@ p{
 
 .section-header h2{
 
-    font-size:2.6rem;
+    font-size:clamp(1.75rem,4.5vw,2.6rem);
 
-    color:var(--primary);
+    color:var(--heading-color);
 
     font-weight:700;
+
+    line-height:1.2;
 
     margin-bottom:15px;
 
     position:relative;
 
     display:inline-block;
+
+    overflow-wrap:anywhere;
 
 }
 
@@ -252,9 +291,9 @@ p{
 
 .section-header p{
 
-    margin-top:30px;
+    margin-top:28px;
 
-    color:#666;
+    color:var(--text-body);
 
     max-width:700px;
 
@@ -300,19 +339,23 @@ p{
 
 .card{
 
-    background:white;
+    background:var(--surface-card);
+
+    border:1px solid var(--border-subtle);
 
     border-radius:var(--radius);
 
     box-shadow:var(--shadow);
 
-    transition:var(--transition);
+    transition:transform var(--transition),box-shadow var(--transition),border-color var(--transition);
 
 }
 
 .card:hover{
 
-    transform:translateY(-10px);
+    transform:translateY(-5px);
+
+    border-color:var(--border-hover);
 
     box-shadow:var(--shadow-hover);
 
@@ -334,47 +377,23 @@ p{
 .project-card,
 .about-features > div,
 .mvv-card {
-    transition: background 0.35s ease, border-color 0.35s ease, transform 0.35s ease, box-shadow 0.35s ease;
+    transition: background var(--transition), border-color var(--transition), transform var(--transition), box-shadow var(--transition);
 }
 
 .stat-card:hover,
 .project-card:hover,
 .about-features > div:hover,
 .mvv-card:hover {
-    background: linear-gradient(135deg, #eff6ff 0%, #fef3c7 100%) !important;
-    border-color: #d97706 !important;
-    transform: translateY(-4px);
-    box-shadow: 0 12px 24px rgba(217, 119, 6, 0.12);
+    border-color: var(--border-hover);
+    transform: translateY(-5px);
+    box-shadow: var(--shadow-hover);
 }
 
 /* =====================================================
-   GLOBAL FOOTER
+   CONTACT LINKS
 ===================================================== */
 
-footer,
-.site-footer{
-    background:#0f172a;
-    color:#ffffff;
-    padding:48px 8% 28px;
-    text-align:center;
-    margin-top:auto;
-}
-
-footer p,
-.site-footer p{
-    color:#d1d5db;
-    font-size:.92rem;
-}
-
-footer .developer-credit,
-.site-footer .developer-credit{
-    margin-top:6px;
-    font-size:.85rem;
-}
-
-.contact-card a,
-.developer-credit a,
-footer .developer-credit a {
+.contact-card a {
     color: #ffc107 !important;
     font-weight: 700;
     text-decoration: none;
@@ -382,9 +401,58 @@ footer .developer-credit a {
     transition: color 0.2s ease;
 }
 
-.contact-card a:hover,
-.developer-credit a:hover,
-footer .developer-credit a:hover {
-    color: #d97706 !important; 
+.contact-card a:hover {
+    color: #d97706 !important;
     text-decoration: none !important;
+}
+
+/* =====================================================
+   PASSWORD TOGGLE INPUT
+===================================================== */
+
+.password-input-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+    width: 100%;
+}
+
+.password-input-wrap input.password-control[type] {
+    width: 100%;
+    padding-right: 44px;
+}
+
+.password-toggle-btn {
+    position: absolute;
+    right: 6px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 34px;
+    height: 34px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--text-muted);
+    cursor: pointer;
+    padding: 0;
+    transition: color 0.18s ease, background 0.18s ease;
+}
+
+.password-toggle-btn:hover:not(:disabled) {
+    color: var(--primary);
+    background: rgba(0, 74, 173, 0.08);
+}
+
+.password-toggle-btn:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+    color: var(--primary);
+}
+
+.password-toggle-btn:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
 }

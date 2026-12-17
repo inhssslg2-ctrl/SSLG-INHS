@@ -3,21 +3,22 @@
    ENTRY ACCESS GATE
 ===================================================== */
 
-:root {
+.entry-gate-overlay,
+.guest-toast {
     --access-font-body: 'Poppins', sans-serif;
     --access-font-heading: 'Montserrat', sans-serif;
-    --access-surface: var(--white);
-    --access-surface-soft: #f8fbff;
-    --access-border: #e2e8f0;
-    --access-text: #374151;
-    --access-muted: var(--gray);
+    --access-surface: var(--surface-card);
+    --access-surface-soft: var(--surface-subtle);
+    --access-border: var(--border-subtle);
+    --access-text: var(--text-primary);
+    --access-muted: var(--text-muted);
     --access-blue-deep: #002e69;
     --access-blue-soft: #edf4ff;
     --access-gold-soft: #fff5d6;
     --access-gold-text: #a26a00;
-    --access-input: #fbfdff;
+    --access-input: var(--surface-input);
     --access-overlay: rgba(0, 30, 75, .68);
-    --access-focus: rgba(0, 74, 173, .12);
+    --access-focus: var(--focus-ring);
     --access-gold-focus: rgba(255, 193, 7, .13);
     --access-white-line: rgba(255, 255, 255, .18);
     --access-gold-line: rgba(255, 193, 7, .36);
@@ -27,8 +28,8 @@
     --access-scrollbar-thumb-hover: var(--primary);
     --access-scrollbar-width: 10px;
     --access-form-disabled: #9caabd;
-    --access-form-success: var(--primary-dark);
-    --access-form-error: var(--access-gold-text);
+    --access-form-success: var(--status-success);
+    --access-form-error: var(--status-error);
 }
 
 body.entry-gate-open {
@@ -434,6 +435,7 @@ body.access-session-pending .entry-gate-overlay {
 
 .login-view[hidden],
 .register-view[hidden],
+.reset-view[hidden],
 .welcome-view[hidden] {
     display: none;
 }
@@ -465,7 +467,8 @@ body.access-session-pending .entry-gate-overlay {
 }
 
 .login-view h2,
-.register-view h2 {
+.register-view h2,
+.reset-view h2 {
     margin: 0 0 8px;
     color: var(--dark);
     font-family: var(--access-font-heading);
@@ -474,7 +477,8 @@ body.access-session-pending .entry-gate-overlay {
 }
 
 .login-view > p,
-.register-view > p {
+.register-view > p,
+.reset-view > p {
     margin: 0 0 23px;
     color: var(--access-muted);
     font-size: .8125rem;
@@ -497,26 +501,28 @@ body.access-session-pending .entry-gate-overlay {
     width: 100%;
     min-height: 46px;
     padding: 0 13px;
-    border: 1px solid #dbe3ee;
-    border-radius: 10px;
+    border: 1px solid var(--border-input);
+    border-radius: var(--radius-input);
     background: var(--access-input);
-    color: var(--dark);
+    color: var(--text-primary);
     font-family: var(--access-font-body);
-    font-size: .8125rem;
+    font-size: .84rem;
     outline: none;
+    transition: border-color .2s ease, box-shadow .2s ease;
 }
 
 .login-form select {
     width: 100%;
     min-height: 46px;
     padding: 0 13px;
-    border: 1px solid #dbe3ee;
-    border-radius: 10px;
+    border: 1px solid var(--border-input);
+    border-radius: var(--radius-input);
     background: var(--access-input);
-    color: var(--dark);
+    color: var(--text-primary);
     font-family: var(--access-font-body);
-    font-size: .8125rem;
+    font-size: .84rem;
     outline: none;
+    transition: border-color .2s ease, box-shadow .2s ease;
 }
 
 .login-form select:focus {
@@ -537,25 +543,135 @@ body.access-session-pending .entry-gate-overlay {
     box-shadow: 0 0 0 3px var(--access-focus);
 }
 
+.email-domain-field {
+    display: flex;
+    align-items: stretch;
+    width: 100%;
+    min-height: 46px;
+    border: 1px solid var(--border-input);
+    border-radius: var(--radius-input);
+    background: var(--access-input);
+    overflow: hidden;
+    transition: border-color .2s ease, box-shadow .2s ease;
+}
+
+.email-domain-field:focus-within {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px var(--access-focus);
+}
+
+.login-form .email-domain-field input {
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: 44px;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    padding: 0 10px 0 13px;
+}
+
+.login-form .email-domain-field input:focus {
+    border: 0;
+    box-shadow: none;
+}
+
+.email-domain-suffix {
+    display: inline-flex;
+    align-items: center;
+    flex: 0 0 auto;
+    padding: 0 12px;
+    background: var(--access-surface-soft);
+    border-left: 1px solid var(--border-input);
+    color: var(--access-muted);
+    font-size: .78rem;
+    font-weight: 600;
+    white-space: nowrap;
+    user-select: none;
+}
+
+.field-inline-error {
+    color: var(--access-form-error);
+    font-size: .6875rem;
+    font-weight: 500;
+    line-height: 1.4;
+}
+
+.login-form-utility-row {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: -6px;
+}
+
+.login-inline-link {
+    padding: 2px 0;
+    border: 0;
+    background: transparent;
+    color: var(--primary);
+    font-family: var(--access-font-body);
+    font-size: .6875rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.login-inline-link:hover {
+    color: var(--primary-dark);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.login-inline-link:focus-visible {
+    border-radius: 5px;
+    outline: 3px solid var(--access-focus);
+    outline-offset: 3px;
+}
+
+.resend-verification-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    margin-top: 8px;
+    padding: 7px 12px;
+    border: 1px solid rgba(0, 74, 173, .25);
+    border-radius: 8px;
+    background: var(--access-blue-soft);
+    color: var(--primary);
+    font-family: var(--access-font-body);
+    font-size: .6875rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background .18s ease, border-color .18s ease;
+}
+
+.resend-verification-btn:hover:not(:disabled) {
+    background: #dcebff;
+    border-color: var(--primary);
+}
+
+.resend-verification-btn:disabled {
+    opacity: .6;
+    cursor: wait;
+}
+
 .login-submit {
     min-height: 47px;
     margin-top: 4px;
     border: 0;
-    border-radius: 10px;
-    background: var(--primary);
-    color: var(--white);
+    border-radius: var(--radius-btn);
+    background: var(--btn-primary-bg);
+    color: #ffffff;
     font-family: var(--access-font-body);
-    font-size: .8125rem;
+    font-size: .84rem;
     font-weight: 600;
     cursor: pointer;
-    transition: background .25s ease, transform .25s ease, box-shadow .25s ease;
+    transition: background .2s ease, transform .2s ease, box-shadow .2s ease;
 }
 
 .login-submit:hover,
 .login-submit:focus-visible {
-    background: var(--primary-dark);
+    background: var(--btn-primary-hover);
     box-shadow: 0 8px 18px rgba(0, 74, 173, .2);
-    transform: translateY(-1px);
+    transform: translateY(-2px);
     outline: none;
 }
 
@@ -844,9 +960,15 @@ body.access-session-pending .entry-gate-overlay {
 
 @media (max-width: 560px) {
     .login-view h2,
-    .register-view h2 {
+    .register-view h2,
+    .reset-view h2 {
         font-size: 1.65rem;
         line-height: 1.15;
+    }
+
+    .email-domain-suffix {
+        padding: 0 9px;
+        font-size: .72rem;
     }
 
     .entry-dialog.is-registering {
