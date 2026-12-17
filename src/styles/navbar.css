@@ -487,28 +487,52 @@ header#header.scrolled {
    RESPONSIVE NAVBAR BREAKPOINTS
 =========================== */
 
-@media (max-width: 1320px) and (min-width: 1201px) {
+@media (max-width: 1280px) and (min-width: 1024px) {
     header#header {
-        padding: 0 3%;
-        gap: 12px;
+        padding: 0 2.5%;
+        gap: 10px;
+    }
+
+    .brand {
+        gap: 8px;
     }
 
     .brand img {
-        width: 38px;
-        height: 38px;
+        width: 34px;
+        height: 34px;
     }
 
     .brand-text h1 {
-        font-size: 1.04rem;
+        font-size: 0.96rem;
+    }
+
+    .brand-text span {
+        font-size: 0.68rem;
+    }
+
+    #navbar ul {
+        gap: 2px;
     }
 
     #navbar a {
-        padding: 7px 10px;
-        font-size: 0.86rem;
+        padding: 7px 9px;
+        font-size: 0.84rem;
+    }
+
+    .nav-actions {
+        gap: 6px;
+    }
+
+    .nav-pill-primary,
+    .nav-pill-secondary {
+        min-height: 34px;
+        padding: 0 11px;
+        font-size: 0.74rem;
+        gap: 5px;
     }
 
     .account-name {
-        max-width: 108px;
+        max-width: 96px;
     }
 }
 
@@ -516,7 +540,7 @@ header#header.scrolled {
     display: none;
 }
 
-@media (max-width: 1200px) {
+@media (max-width: 1023px) {
     header#header {
         padding: 0 4%;
         gap: 10px;
@@ -546,6 +570,11 @@ header#header.scrolled {
     }
 
     nav#navbar {
+        display: none;
+    }
+
+    .nav-actions .nav-pill-primary,
+    .nav-actions .nav-pill-secondary {
         display: none;
     }
 
@@ -730,11 +759,6 @@ header#header.scrolled {
         display: none;
     }
 
-    .nav-actions .nav-pill-primary,
-    .nav-actions .nav-pill-secondary {
-        display: none;
-    }
-
     #themeToggle,
     #menu-toggle {
         width: 38px;
@@ -804,5 +828,26 @@ header#header.scrolled {
         width: 36px;
         height: 36px;
         min-height: 36px;
+    }
+}
+
+@media (max-height: 480px) and (orientation: landscape) {
+    :root {
+        --chrome-announcement-height: 0px;
+        --chrome-header-height: 56px;
+        --chrome-header-scrolled-height: 52px;
+    }
+
+    .announcement-bar {
+        display: none;
+    }
+
+    .brand img {
+        width: 30px;
+        height: 30px;
+    }
+
+    .brand-text span {
+        display: none;
     }
 }

@@ -61,6 +61,42 @@
 
 }
 
+@media (max-width:992px) and (min-width:641px){
+
+    .mvv-grid{
+        grid-template-columns:repeat(2, minmax(0, 1fr));
+        gap:20px;
+    }
+
+    .mvv-card:last-child:nth-child(odd){
+        grid-column:1 / -1;
+        width:min(460px, 100%);
+        justify-self:center;
+    }
+
+    .project-grid{
+        grid-template-columns:repeat(2, minmax(0, 1fr));
+        gap:20px;
+    }
+
+    .president-content{
+        max-width:660px;
+        margin:0 auto;
+    }
+
+    .contact-grid{
+        grid-template-columns:1fr;
+        max-width:640px;
+        margin:0 auto;
+    }
+
+    .feedback-layout{
+        max-width:680px;
+        margin:0 auto;
+    }
+
+}
+
 @media (max-width:860px){
 
     .brand-text span{
@@ -264,7 +300,6 @@
     }
 
     .about-container,
-    .mvv-grid,
     .contact-grid{
         grid-template-columns:1fr;
     }
@@ -338,6 +373,10 @@
 
 @media (max-width:640px){
 
+    .mvv-grid{
+        grid-template-columns:1fr;
+    }
+
     .stats-container{
         grid-template-columns:repeat(2,minmax(0,1fr));
         gap:12px;
@@ -397,7 +436,7 @@
     }
 
     .hero-content{
-        padding:24px 14px 92px;
+        padding:24px 14px 108px;
     }
 
     .hero-crests img{
@@ -424,6 +463,51 @@
 
 }
 
+@media (max-width:380px){
+
+    .hero-eyebrow{
+        font-size:.62rem;
+        padding:5px 10px;
+        margin-bottom:10px;
+    }
+
+    .hero-crests{
+        padding:6px 12px;
+        margin-bottom:12px;
+    }
+
+    .hero-crests img{
+        width:40px;
+        height:40px;
+    }
+
+    .hero h1{
+        font-size:1.72rem;
+        margin-bottom:6px;
+    }
+
+    .hero-org{
+        font-size:1rem;
+        margin-bottom:8px;
+    }
+
+    .hero-subtitle{
+        font-size:.84rem;
+        margin-bottom:8px;
+    }
+
+    .hero-motto{
+        font-size:.74rem;
+        margin-bottom:16px;
+    }
+
+    .hero-cta{
+        min-height:42px;
+        font-size:.82rem;
+    }
+
+}
+
 @media (max-width:360px){
 
     .brand img{
@@ -433,6 +517,56 @@
 
     .brand-text h1{
         font-size:.82rem;
+    }
+
+}
+
+@media (max-height:480px) and (orientation:landscape){
+
+    .hero{
+        min-height:calc(100dvh - var(--chrome-total-height));
+    }
+
+    .hero-content{
+        padding:20px 24px 76px;
+    }
+
+    .hero-crests{
+        padding:6px 12px;
+        margin-bottom:10px;
+    }
+
+    .hero-crests img{
+        width:40px;
+        height:40px;
+    }
+
+    .hero h1{
+        font-size:1.9rem;
+        margin-bottom:6px;
+    }
+
+    .hero-org{
+        font-size:1.05rem;
+        margin-bottom:8px;
+    }
+
+    .hero-motto{
+        margin-bottom:14px;
+    }
+
+    .hero-actions{
+        flex-direction:row;
+    }
+
+    .hero-cta{
+        width:auto;
+        min-height:40px;
+        padding:0 18px;
+    }
+
+    .hero-controls{
+        bottom:12px;
     }
 
 }

@@ -230,7 +230,7 @@ body.dark .account-dropdown-divider {
     background: rgba(148, 163, 184, 0.2);
 }
 
-@media (max-width: 1200px) {
+@media (max-width: 1023px) {
     body.dark .mobile-drawer {
         background: #0f172a;
         border-left-color: rgba(148, 163, 184, 0.18);
