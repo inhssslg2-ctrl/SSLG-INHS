@@ -16,6 +16,7 @@ import { useTheme } from '../context/ThemeContext';
 import { useAuth } from '../context/AuthContext';
 import { ADMIN_ROLES, GRADE_LEVELS, INHS_PROGRAMS } from '../data/seedData';
 import PasswordInput from '../components/PasswordInput';
+import { OFFICER_POSITION_PRESETS, getOfficerTier } from '../utils/officers';
 
 const MAX_PROFILE_IMAGE_CHARS = 750000;
 
@@ -126,6 +127,7 @@ export default function AdminDashboardPage() {
   const [profBio, setProfBio] = useState('');
   const [profImagePath, setProfImagePath] = useState('');
   const [profDisplayOrder, setProfDisplayOrder] = useState(0);
+  const [profileSearch, setProfileSearch] = useState('');
   const profFileRef = useRef(null);
 
   // Resolution form state
@@ -236,6 +238,19 @@ export default function AdminDashboardPage() {
       ),
     [selectedStudentIds, filteredStudents]
   );
+
+  const filteredProfiles = useMemo(() => {
+    const q = profileSearch.trim().toLowerCase();
+    if (!q) return profiles;
+    return profiles.filter((item) => {
+      const tier = getOfficerTier(item.position || '');
+      return (
+        String(item.full_name || '').toLowerCase().includes(q) ||
+        String(item.position || '').toLowerCase().includes(q) ||
+        tier.includes(q)
+      );
+    });
+  }, [profiles, profileSearch]);
 
   if (authLoading) {
     return (
@@ -802,11 +817,45 @@ export default function AdminDashboardPage() {
                   <input
                     name="position"
                     maxLength={100}
+                    placeholder="e.g. Grade 7 Representative or SSLG Adviser"
                     value={profPosition}
                     onChange={(e) => setProfPosition(e.target.value)}
                     required
                   />
                 </label>
+
+                <div className="admin-position-presets" aria-label="Quick position presets">
+                  <span className="admin-field-hint">
+                    Quick position presets (auto-groups on the Officers page):
+                  </span>
+                  {OFFICER_POSITION_PRESETS.map((group) => (
+                    <div className="admin-preset-group" key={group.group}>
+                      <span className="admin-preset-label">{group.group}</span>
+                      <div className="admin-preset-chips">
+                        {group.items.map((preset) => {
+                          const isSelected =
+                            profPosition.trim().toLowerCase() ===
+                            preset.label.toLowerCase();
+                          return (
+                            <button
+                              key={preset.label}
+                              type="button"
+                              className={`admin-preset-chip${isSelected ? ' is-active' : ''}`}
+                              onClick={() => {
+                                setProfPosition(preset.label);
+                                if (!profId) {
+                                  setProfDisplayOrder(preset.order);
+                                }
+                              }}
+                            >
+                              {preset.label}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  ))}
+                </div>
 
                 <label>
                   Bio
@@ -819,6 +868,10 @@ export default function AdminDashboardPage() {
 
                 <label>
                   Officer photo
+                  <span className="admin-field-hint">
+                    Photo is optional — officers or representatives without a photo
+                    automatically display a clean initials avatar.
+                  </span>
                   <input
                     ref={profFileRef}
                     type="file"
@@ -853,11 +906,28 @@ export default function AdminDashboardPage() {
                 </div>
               </form>
 
+              <div className="admin-profile-filter-bar">
+                <input
+                  type="search"
+                  value={profileSearch}
+                  onChange={(e) => setProfileSearch(e.target.value)}
+                  placeholder="Filter profiles by name, position, or tier..."
+                  aria-label="Filter officer profiles"
+                />
+                <span className="admin-profile-count">
+                  {filteredProfiles.length} of {profiles.length} profiles
+                </span>
+              </div>
+
               <ul className="admin-record-list">
-                {profiles.length === 0 ? (
-                  <li className="admin-empty">No records yet.</li>
+                {filteredProfiles.length === 0 ? (
+                  <li className="admin-empty">
+                    {profiles.length === 0
+                      ? 'No records yet.'
+                      : 'No profiles match your filter.'}
+                  </li>
                 ) : (
-                  profiles.map((item) => (
+                  filteredProfiles.map((item) => (
                     <li key={item.id}>
                       <strong>{item.full_name}</strong>
                       <span>{item.position}</span>

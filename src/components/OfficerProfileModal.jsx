@@ -1,6 +1,14 @@
 import { useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
-import { getOfficerBadgeVariant, normalizeOfficerImage } from '../utils/officers';
+import OfficerAvatar from './OfficerAvatar';
+import { getOfficerBadgeVariant } from '../utils/officers';
+
+function getModalBadgeIcon(badgeVariant) {
+  if (badgeVariant === 'gold') return 'fa-solid fa-crown';
+  if (badgeVariant === 'adviser') return 'fa-solid fa-chalkboard-user';
+  if (badgeVariant === 'rep') return 'fa-solid fa-graduation-cap';
+  return 'fa-solid fa-id-badge';
+}
 
 export default function OfficerProfileModal({
   officer,
@@ -13,7 +21,10 @@ export default function OfficerProfileModal({
   const currentIndex = officer
     ? officers.findIndex((item) => item.id === officer.id)
     : -1;
-  const canNavigate = officers.length > 1 && currentIndex !== -1 && typeof onSelectOfficer === 'function';
+  const canNavigate =
+    officers.length > 1 &&
+    currentIndex !== -1 &&
+    typeof onSelectOfficer === 'function';
 
   useEffect(() => {
     if (!officer) return undefined;
@@ -98,25 +109,13 @@ export default function OfficerProfileModal({
         </button>
 
         <div className="officer-modal-media">
-          <img
-            src={normalizeOfficerImage(officer.image_path)}
-            alt={`${officer.full_name || 'SSLG Officer'} - ${officer.position || 'Officer'}`}
-            loading="eager"
-            decoding="async"
-            onError={(e) => {
-              e.currentTarget.onerror = null;
-              e.currentTarget.src = '/assets/logos/sslg-logo.png';
-            }}
-          />
+          <OfficerAvatar officer={officer} variant="modal" />
         </div>
 
         <div className="officer-modal-body">
           <div className="officer-modal-meta">
             <span className={`officer-role-badge is-${badgeVariant}`}>
-              <i
-                className={badgeVariant === 'gold' ? 'fa-solid fa-crown' : 'fa-solid fa-id-badge'}
-                aria-hidden="true"
-              ></i>
+              <i className={getModalBadgeIcon(badgeVariant)} aria-hidden="true"></i>
               {officer.position || 'SSLG Officer'}
             </span>
             <span className="officer-modal-kicker">INHS SSLG · SY 2026–2027</span>

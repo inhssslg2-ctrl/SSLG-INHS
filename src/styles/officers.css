@@ -798,6 +798,269 @@
    RESPONSIVE BREAKPOINTS
 =========================== */
 
+/* ===========================
+   GRADE-LEVEL REPRESENTATIVES
+=========================== */
+
+.officers-reps-section {
+    margin-top: 48px;
+}
+
+.reps-grade-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 22px;
+}
+
+.reps-grade-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    min-height: 38px;
+    padding: 6px 13px;
+    border-radius: 999px;
+    border: 1px solid var(--border-subtle);
+    background: var(--surface-card);
+    color: var(--text-body);
+    font-size: 0.83rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background var(--transition), border-color var(--transition), color var(--transition);
+}
+
+.reps-grade-tab:hover,
+.reps-grade-tab:focus-visible {
+    border-color: rgba(8, 127, 91, 0.45);
+    color: #065f46;
+    outline: none;
+}
+
+.reps-grade-tab .filter-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 20px;
+    height: 18px;
+    padding: 0 5px;
+    border-radius: 999px;
+    background: rgba(8, 127, 91, 0.1);
+    color: #065f46;
+    font-size: 0.72rem;
+    font-weight: 700;
+}
+
+.reps-grade-tab.is-active {
+    background: #087f5b;
+    border-color: #087f5b;
+    color: #ffffff;
+    box-shadow: 0 6px 16px rgba(8, 127, 91, 0.22);
+}
+
+.reps-grade-tab.is-active .filter-count {
+    background: rgba(255, 255, 255, 0.22);
+    color: #ffffff;
+}
+
+.reps-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(265px, 100%), 1fr));
+    gap: 16px;
+    align-items: stretch;
+}
+
+.rep-card {
+    background: var(--surface-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: 16px;
+    box-shadow: 0 8px 22px rgba(0, 45, 100, 0.06);
+    overflow: hidden;
+    transition: transform var(--transition), border-color var(--transition), box-shadow var(--transition);
+}
+
+.rep-card:hover {
+    transform: translateY(-3px);
+    border-color: rgba(8, 127, 91, 0.35);
+    box-shadow: var(--shadow-hover);
+}
+
+.rep-card-trigger {
+    appearance: none;
+    border: 0;
+    background: transparent;
+    width: 100%;
+    height: 100%;
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    text-align: left;
+    cursor: pointer;
+    color: inherit;
+}
+
+.rep-card-trigger:focus-visible {
+    outline: 3px solid var(--focus-ring);
+    outline-offset: -3px;
+}
+
+.rep-card-avatar {
+    flex: 0 0 64px;
+    width: 64px;
+    height: 64px;
+    border-radius: 14px;
+    overflow: hidden;
+    background: var(--surface-subtle);
+    border: 1px solid var(--border-subtle);
+}
+
+.rep-card-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top center;
+}
+
+.rep-card-info {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    min-width: 0;
+    gap: 5px;
+    flex: 1;
+}
+
+.rep-card-info .officer-role-badge {
+    font-size: 0.7rem;
+    padding: 3px 9px;
+}
+
+.rep-card-info h3 {
+    margin: 0;
+    font-size: 0.98rem;
+    line-height: 1.3;
+    color: var(--heading-color);
+    overflow-wrap: anywhere;
+}
+
+.rep-card-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    margin-top: 2px;
+    font-size: 0.76rem;
+    font-weight: 700;
+    color: #087f5b;
+}
+
+.rep-card-cta i {
+    font-size: 0.68rem;
+    transition: transform var(--transition);
+}
+
+.rep-card:hover .rep-card-cta i {
+    transform: translateX(3px);
+}
+
+/* ===========================
+   SSLG ADVISERS SECTION
+=========================== */
+
+.officers-advisers-section {
+    margin-top: 48px;
+}
+
+.advisers-grid {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: stretch;
+    gap: 24px;
+}
+
+.adviser-card {
+    flex: 0 1 520px;
+    width: 100%;
+    background: var(--surface-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: 20px;
+    box-shadow: var(--shadow);
+    overflow: hidden;
+    transition: transform var(--transition), border-color var(--transition), box-shadow var(--transition);
+}
+
+.adviser-card:hover {
+    transform: translateY(-4px);
+    border-color: rgba(67, 56, 202, 0.35);
+    box-shadow: var(--shadow-hover);
+}
+
+.adviser-card-trigger {
+    appearance: none;
+    border: 0;
+    background: transparent;
+    width: 100%;
+    height: 100%;
+    padding: 18px;
+    display: grid;
+    grid-template-columns: 140px 1fr;
+    gap: 20px;
+    align-items: center;
+    text-align: left;
+    cursor: pointer;
+    color: inherit;
+}
+
+.adviser-card-trigger:focus-visible {
+    outline: 3px solid var(--focus-ring);
+    outline-offset: -3px;
+}
+
+.adviser-card-media {
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    border-radius: 14px;
+    overflow: hidden;
+    background: var(--surface-subtle);
+    border: 1px solid var(--border-subtle);
+}
+
+.adviser-card-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top center;
+}
+
+.adviser-card-info {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    min-width: 0;
+    gap: 8px;
+}
+
+.adviser-card-info h3 {
+    margin: 0;
+    font-size: 1.15rem;
+    line-height: 1.3;
+    color: var(--heading-color);
+    overflow-wrap: anywhere;
+}
+
+.adviser-bio-preview {
+    margin: 0;
+    color: var(--text-body);
+    font-size: 0.9rem;
+    line-height: 1.62;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+}
+
 @media (max-width: 960px) {
     .officers-toolbar {
         flex-direction: column;
@@ -840,6 +1103,7 @@
 
     .officer-modal-media {
         max-height: 300px;
+        min-height: 200px;
         aspect-ratio: auto;
     }
 
@@ -879,6 +1143,23 @@
     }
 }
 
+@media (max-width: 540px) {
+    .adviser-card-trigger {
+        grid-template-columns: 1fr;
+        text-align: center;
+        padding: 18px 16px;
+    }
+
+    .adviser-card-media {
+        width: min(200px, 100%);
+        margin: 0 auto;
+    }
+
+    .adviser-card-info {
+        align-items: center;
+    }
+}
+
 @media (max-width: 480px) {
     .officer-grid.is-directory {
         grid-template-columns: 1fr;
@@ -913,5 +1194,16 @@
     .officer-spotlight-btn {
         width: 100%;
         justify-content: center;
+    }
+
+    .rep-card-trigger {
+        padding: 12px;
+        gap: 12px;
+    }
+
+    .rep-card-avatar {
+        flex: 0 0 54px;
+        width: 54px;
+        height: 54px;
     }
 }

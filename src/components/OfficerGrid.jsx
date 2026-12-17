@@ -1,8 +1,9 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
+import OfficerAvatar from './OfficerAvatar';
 import OfficerProfileModal from './OfficerProfileModal';
 import {
   getOfficerBadgeVariant,
-  normalizeOfficerImage,
+  isCoreOfficer,
   useOfficers,
 } from '../utils/officers';
 
@@ -64,16 +65,7 @@ function OfficerGridContent({
                 }`}
               >
                 <div className="officer-card-media">
-                  <img
-                    src={normalizeOfficerImage(officer.image_path)}
-                    alt={`${officer.full_name || 'SSLG Officer'} - ${officer.position || 'Officer'}`}
-                    loading="eager"
-                    decoding="async"
-                    onError={(e) => {
-                      e.currentTarget.onerror = null;
-                      e.currentTarget.src = '/assets/logos/sslg-logo.png';
-                    }}
-                  />
+                  <OfficerAvatar officer={officer} variant="portrait" />
                 </div>
                 <div className="officer-card-body">
                   <span className={`officer-role-badge is-${badgeVariant}`}>
@@ -108,13 +100,26 @@ function OfficerGridContent({
   );
 }
 
-function ConnectedOfficerGrid(props) {
+function ConnectedOfficerGrid({ coreOnly, ...props }) {
   const { officers, loading } = useOfficers();
-  return <OfficerGridContent {...props} officers={officers} loading={loading} />;
+  const visibleOfficers = useMemo(() => {
+    if (!coreOnly) return officers;
+    const core = officers.filter(isCoreOfficer);
+    return core.length > 0 ? core : officers;
+  }, [officers, coreOnly]);
+
+  return (
+    <OfficerGridContent
+      {...props}
+      officers={visibleOfficers}
+      loading={loading}
+    />
+  );
 }
 
 export default function OfficerGrid({
   showBio = false,
+  coreOnly = false,
   officersOverride = null,
   loadingOverride = false,
   onSelectOfficer = null,
@@ -134,6 +139,7 @@ export default function OfficerGrid({
 
   return (
     <ConnectedOfficerGrid
+      coreOnly={coreOnly}
       showBio={showBio}
       onSelectOfficer={onSelectOfficer}
       variant={variant}

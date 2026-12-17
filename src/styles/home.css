@@ -1374,6 +1374,22 @@
     background:var(--light);
 }
 
+.officers-preview .officer-grid{
+    display:flex;
+    flex-wrap:wrap;
+    justify-content:center;
+    align-items:stretch;
+    gap:26px;
+    width:min(1180px,100%);
+    margin:0 auto;
+}
+
+.officers-preview .officer-card{
+    flex:0 1 268px;
+    width:100%;
+    max-width:280px;
+}
+
 .officer-grid{
     display:grid;
     grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));
@@ -1392,6 +1408,13 @@
     max-width:360px;
     justify-self:center;
     display:flex;
+}
+
+@media (max-width:580px){
+    .officers-preview .officer-card{
+        flex:1 1 100%;
+        max-width:340px;
+    }
 }
 
 .officer-card:hover{
@@ -1503,6 +1526,55 @@
     background:rgba(8, 127, 91, 0.1);
     border-color:rgba(8, 127, 91, 0.24);
     color:#065f46;
+}
+
+.officer-role-badge.is-adviser{
+    background:rgba(67, 56, 202, 0.1);
+    border-color:rgba(67, 56, 202, 0.24);
+    color:#3730a3;
+}
+
+.officer-avatar-fallback{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    width:100%;
+    height:100%;
+    font-family:'Montserrat',sans-serif;
+    font-weight:800;
+    letter-spacing:.04em;
+    user-select:none;
+    color:#ffffff;
+    background:linear-gradient(135deg,#004AAD,#1d4ed8);
+}
+
+.officer-avatar-fallback.is-portrait span,
+.officer-avatar-fallback.is-modal span{
+    font-size:clamp(2.2rem,5vw,3.1rem);
+}
+
+.officer-avatar-fallback.is-compact span{
+    font-size:1.15rem;
+}
+
+.officer-avatar-fallback.is-gold{
+    background:linear-gradient(135deg,#b45309,#f59e0b);
+}
+
+.officer-avatar-fallback.is-executive{
+    background:linear-gradient(135deg,#00357A,#004AAD);
+}
+
+.officer-avatar-fallback.is-officer{
+    background:linear-gradient(135deg,#1e3a8a,#2563eb);
+}
+
+.officer-avatar-fallback.is-rep{
+    background:linear-gradient(135deg,#065f46,#0d9488);
+}
+
+.officer-avatar-fallback.is-adviser{
+    background:linear-gradient(135deg,#312e81,#4f46e5);
 }
 
 .officer-card-footer{

@@ -584,7 +584,7 @@ export default function HomePage() {
           <p>Dedicated officers committed to serving every INHS learner.</p>
         </div>
 
-        <OfficerGrid showBio={false} />
+        <OfficerGrid showBio={false} coreOnly={true} />
 
         <div className="officers-preview-actions">
           <Link to="/officers" className="officers-preview-more">

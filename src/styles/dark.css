@@ -931,3 +931,84 @@ body.dark .officer-modal-nav-btn:focus-visible {
         border-top-color: #fbbf24;
     }
 }
+
+body.dark .officer-role-badge.is-adviser {
+    background: rgba(129, 140, 248, 0.18);
+    border-color: rgba(129, 140, 248, 0.34);
+    color: #c7d2fe;
+}
+
+body.dark .reps-grade-tab {
+    background: #172238;
+    border-color: rgba(148, 163, 184, 0.22);
+    color: #cbd5e1;
+}
+
+body.dark .reps-grade-tab:hover,
+body.dark .reps-grade-tab:focus-visible {
+    border-color: rgba(52, 211, 153, 0.45);
+    color: #6ee7b7;
+}
+
+body.dark .reps-grade-tab .filter-count {
+    background: rgba(52, 211, 153, 0.16);
+    color: #6ee7b7;
+}
+
+body.dark .reps-grade-tab.is-active {
+    background: #059669;
+    border-color: #059669;
+    color: #ffffff;
+}
+
+body.dark .reps-grade-tab.is-active .filter-count {
+    background: rgba(255, 255, 255, 0.22);
+    color: #ffffff;
+}
+
+body.dark .rep-card,
+body.dark .adviser-card {
+    background: var(--surface-card);
+    border-color: var(--border-subtle);
+}
+
+body.dark .rep-card:hover {
+    border-color: rgba(52, 211, 153, 0.42);
+}
+
+body.dark .rep-card-cta {
+    color: #6ee7b7;
+}
+
+body.dark .adviser-card:hover {
+    border-color: rgba(129, 140, 248, 0.45);
+}
+
+body.dark .admin-position-presets {
+    background: #172238;
+    border-color: rgba(148, 163, 184, 0.2);
+}
+
+body.dark .admin-preset-chip {
+    background: #111827;
+    border-color: #334155;
+    color: #cbd5e1;
+}
+
+body.dark .admin-preset-chip:hover,
+body.dark .admin-preset-chip:focus-visible {
+    border-color: #60a5fa;
+    color: #93c5fd;
+}
+
+body.dark .admin-preset-chip.is-active {
+    background: #2563b9;
+    border-color: #2563b9;
+    color: #ffffff;
+}
+
+body.dark .admin-profile-filter-bar input {
+    background: var(--surface-input);
+    border-color: var(--border-input);
+    color: var(--text-primary);
+}

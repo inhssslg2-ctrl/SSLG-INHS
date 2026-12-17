@@ -886,3 +886,94 @@ body.admin-page {
     background: var(--status-error-bg);
     color: var(--status-error);
 }
+
+/* =====================================================
+   ADMIN OFFICER POSITION PRESETS & PROFILE FILTER
+===================================================== */
+
+.admin-position-presets {
+    display: grid;
+    gap: 10px;
+    padding: 12px 14px;
+    border: 1px solid var(--border-subtle);
+    border-radius: 12px;
+    background: var(--surface-subtle);
+}
+
+.admin-field-hint {
+    display: block;
+    color: var(--text-muted);
+    font-size: 0.8rem;
+    font-weight: 500;
+    line-height: 1.45;
+}
+
+.admin-preset-group {
+    display: grid;
+    gap: 6px;
+}
+
+.admin-preset-label {
+    font-size: 0.74rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--heading-color);
+}
+
+.admin-preset-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.admin-preset-chip {
+    padding: 5px 11px;
+    border-radius: 999px;
+    border: 1px solid var(--border-subtle);
+    background: var(--surface-card);
+    color: var(--text-body);
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.admin-preset-chip:hover,
+.admin-preset-chip:focus-visible {
+    border-color: var(--primary);
+    color: var(--primary);
+    outline: none;
+}
+
+.admin-preset-chip.is-active {
+    background: var(--btn-primary-bg);
+    border-color: var(--btn-primary-bg);
+    color: #ffffff;
+}
+
+.admin-profile-filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin: 18px 0 12px;
+}
+
+.admin-profile-filter-bar input {
+    flex: 1 1 240px;
+    min-height: 40px;
+    padding: 8px 12px;
+    border: 1px solid var(--border-input);
+    border-radius: var(--radius-input);
+    background: var(--surface-input);
+    color: var(--text-primary);
+    font-size: 0.88rem;
+}
+
+.admin-profile-count {
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--text-muted);
+}
