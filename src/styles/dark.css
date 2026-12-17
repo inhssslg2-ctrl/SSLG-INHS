@@ -70,6 +70,22 @@ body.dark {
    HEADER & NAVBAR
 =========================== */
 
+body.dark .announcement-bar {
+    background: linear-gradient(90deg, #0b1630, #122854);
+    box-shadow: inset 0 -1px 0 rgba(148, 163, 184, 0.2);
+}
+
+body.dark .announcement-link {
+    background: rgba(148, 163, 184, 0.18);
+    color: #e2e8f0;
+}
+
+body.dark .announcement-link:hover,
+body.dark .announcement-link:focus-visible {
+    background: rgba(148, 163, 184, 0.3);
+    color: #ffffff;
+}
+
 body.dark header#header {
     background: var(--chrome-header-background);
     border-bottom-color: var(--chrome-header-border);
@@ -87,56 +103,131 @@ body.dark #navbar a {
 
 body.dark .brand-text h1,
 body.dark #navbar a:hover,
+body.dark #navbar a:focus-visible,
 body.dark #navbar a.active {
     color: #93c5fd;
+}
+
+body.dark #navbar a:hover,
+body.dark #navbar a:focus-visible {
+    background: rgba(96, 165, 250, 0.12);
 }
 
 body.dark .brand-text span {
     color: #94a3b8;
 }
 
-body.dark .nav-actions button:not(.student-logout):not(.student-login-link),
+body.dark #themeToggle,
 body.dark #menu-toggle {
+    border-color: rgba(147, 197, 253, 0.2);
     background: #263449;
     color: #fbbf24;
 }
 
-body.dark .nav-actions button:not(.student-logout):not(.student-login-link):hover,
+body.dark #themeToggle:hover,
+body.dark #themeToggle:focus-visible,
 body.dark #menu-toggle:hover,
 body.dark #menu-toggle:focus-visible {
     background: #2563b9;
+    border-color: #2563b9;
     color: #ffffff;
 }
 
-body.dark .admin-login-link,
-body.dark .student-login-link {
-    border-color: rgba(147, 197, 253, .22);
+body.dark .nav-pill-primary {
+    background: #2563b9;
+    border-color: #2563b9;
+    color: #ffffff;
+}
+
+body.dark .nav-pill-primary:hover,
+body.dark .nav-pill-primary:focus-visible {
+    background: #1d4ed8;
+    border-color: #1d4ed8;
+}
+
+body.dark .nav-pill-secondary {
+    border-color: rgba(147, 197, 253, 0.22);
     background: #263449;
     color: #bfdbfe;
 }
 
-body.dark .admin-login-link:hover,
-body.dark .admin-login-link:focus-visible,
-body.dark .student-login-link:hover,
-body.dark .student-login-link:focus-visible {
+body.dark .nav-pill-secondary:hover,
+body.dark .nav-pill-secondary:focus-visible {
+    background: #2563b9;
+    border-color: #2563b9;
+    color: #ffffff;
+}
+
+body.dark .account-trigger {
+    border-color: rgba(147, 197, 253, 0.24);
+    background: #1e293b;
+    color: #f8fafc;
+}
+
+body.dark .account-trigger:hover,
+body.dark .account-trigger:focus-visible,
+body.dark .account-trigger[aria-expanded="true"] {
+    border-color: #60a5fa;
+    background: #263449;
+}
+
+body.dark .account-avatar {
     background: #2563b9;
     color: #ffffff;
 }
 
-body.dark .student-session-badge {
-    border-color: rgba(52, 211, 153, .25);
-    background: rgba(6, 78, 59, .45);
-    color: #6ee7b7;
+body.dark .account-chevron {
+    color: #94a3b8;
 }
 
-body.dark .student-logout {
-    border-color: rgba(147, 197, 253, .22);
-    color: #bfdbfe;
+body.dark .account-dropdown {
+    background: #1e293b;
+    border-color: rgba(148, 163, 184, 0.24);
+    box-shadow: 0 20px 44px rgba(0, 0, 0, 0.45);
 }
 
-body.dark .student-dashboard-link {
-    border-color: rgba(147, 197, 253, .22);
-    color: #bfdbfe;
+body.dark .account-dropdown-header {
+    border-bottom-color: rgba(148, 163, 184, 0.2);
+}
+
+body.dark .account-dropdown-header strong {
+    color: #f8fafc;
+}
+
+body.dark .account-dropdown-header span {
+    color: #94a3b8;
+}
+
+body.dark .account-dropdown-item {
+    color: #e2e8f0;
+}
+
+body.dark .account-dropdown-item i {
+    color: #93c5fd;
+}
+
+body.dark .account-dropdown-item:hover,
+body.dark .account-dropdown-item:focus-visible {
+    background: #263449;
+    color: #ffffff;
+}
+
+body.dark .account-dropdown-item.is-danger {
+    color: #fca5a5;
+}
+
+body.dark .account-dropdown-item.is-danger i {
+    color: #fca5a5;
+}
+
+body.dark .account-dropdown-item.is-danger:hover,
+body.dark .account-dropdown-item.is-danger:focus-visible {
+    background: rgba(185, 28, 28, 0.22);
+    color: #fecaca;
+}
+
+body.dark .account-dropdown-divider {
+    background: rgba(148, 163, 184, 0.2);
 }
 
 @media (max-width: 1200px) {

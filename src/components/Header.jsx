@@ -4,14 +4,34 @@ import { useTheme } from '../context/ThemeContext';
 import { useAuth } from '../context/AuthContext';
 
 const BANNER_MESSAGES = {
-  '/': '📢 Welcome to the Official INHS SSLG Website • Stay updated with the latest announcements and events.',
+  '/': 'Official INHS SSLG Portal — Stay updated with campus announcements & events.',
   '/officers': 'Official INHS SSLG Officer Directory',
-  '/announcements': 'Official INHS SSLG Announcements and Messages',
+  '/announcements': 'Official INHS SSLG Announcements and Advisories',
   '/resolutions': 'Official INHS SSLG Resolutions Passed',
   '/feedback':
-    'Feedback is available to registered INHS students and administrators. Student accounts may send up to 5 feedback messages total.',
-  '/student-dashboard': 'Student account dashboard',
+    'Student feedback portal — Registered learners may submit up to 5 concerns.',
+  '/student-dashboard': 'Student account dashboard & profile security',
 };
+
+function getStudentInitials(fullName) {
+  const parts = String(fullName || '')
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean);
+  if (!parts.length) return 'ST';
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
+}
+
+function getShortName(fullName) {
+  const parts = String(fullName || '')
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean);
+  if (!parts.length) return 'Student';
+  if (parts.length <= 2) return parts.join(' ');
+  return `${parts[0]} ${parts[parts.length - 1]}`;
+}
 
 export default function Header() {
   const { pathname } = useLocation();
@@ -21,12 +41,16 @@ export default function Header() {
 
   const [scrolled, setScrolled] = useState(false);
   const [openMenuPath, setOpenMenuPath] = useState(null);
+  const [openAccountPath, setOpenAccountPath] = useState(null);
   const [signingOut, setSigningOut] = useState(false);
 
   const navRef = useRef(null);
   const menuToggleRef = useRef(null);
+  const accountMenuRef = useRef(null);
+  const accountTriggerRef = useRef(null);
 
   const menuOpen = openMenuPath === pathname;
+  const accountOpen = openAccountPath === pathname;
 
   useEffect(() => {
     const onScroll = () => {
@@ -38,10 +62,15 @@ export default function Header() {
   }, []);
 
   useEffect(() => {
-    if (!menuOpen) return undefined;
+    if (!menuOpen && !accountOpen) return undefined;
 
     const handleKeyDown = (event) => {
-      if (event.key === 'Escape') {
+      if (event.key !== 'Escape') return;
+      if (accountOpen) {
+        setOpenAccountPath(null);
+        accountTriggerRef.current?.focus({ preventScroll: true });
+      }
+      if (menuOpen) {
         setOpenMenuPath(null);
         menuToggleRef.current?.focus({ preventScroll: true });
       }
@@ -50,12 +79,15 @@ export default function Header() {
     const handlePointerDown = (event) => {
       const target = event.target;
       if (
-        navRef.current?.contains(target) ||
-        menuToggleRef.current?.contains(target)
+        menuOpen &&
+        !navRef.current?.contains(target) &&
+        !menuToggleRef.current?.contains(target)
       ) {
-        return;
+        setOpenMenuPath(null);
       }
-      setOpenMenuPath(null);
+      if (accountOpen && !accountMenuRef.current?.contains(target)) {
+        setOpenAccountPath(null);
+      }
     };
 
     document.addEventListener('keydown', handleKeyDown);
@@ -64,13 +96,15 @@ export default function Header() {
       document.removeEventListener('keydown', handleKeyDown);
       document.removeEventListener('pointerdown', handlePointerDown);
     };
-  }, [menuOpen]);
+  }, [menuOpen, accountOpen]);
 
   const closeMenu = () => setOpenMenuPath(null);
+  const closeAccountMenu = () => setOpenAccountPath(null);
 
   const handleStudentLogout = async () => {
     if (!window.confirm('Are you sure you want to sign out?')) return;
     setSigningOut(true);
+    closeAccountMenu();
     try {
       await logout();
       if (pathname === '/student-dashboard') {
@@ -83,14 +117,23 @@ export default function Header() {
 
   const bannerText =
     BANNER_MESSAGES[pathname] ||
-    '📢 Welcome to the Official INHS SSLG Website • Stay updated with the latest announcements and events.';
+    'Official INHS SSLG Portal — Stay updated with campus announcements & events.';
 
   const isStudentDashboard = pathname === '/student-dashboard';
 
   return (
     <>
       <div className="announcement-bar">
-        <span>{bannerText}</span>
+        <div className="announcement-inner">
+          <span className="announcement-pill">SY 2026–2027</span>
+          <span className="announcement-text">{bannerText}</span>
+          {pathname !== '/announcements' && (
+            <Link to="/announcements" className="announcement-link">
+              <span>Updates</span>
+              <i className="fa-solid fa-arrow-right" aria-hidden="true"></i>
+            </Link>
+          )}
+        </div>
       </div>
 
       <header id="header" className={scrolled ? 'scrolled' : undefined}>
@@ -98,16 +141,16 @@ export default function Header() {
           <img
             src="/assets/logos/inhs-logo.png"
             alt="INHS Logo"
-            width={48}
-            height={48}
+            width={44}
+            height={44}
             loading="eager"
             decoding="sync"
           />
           <img
             src="/assets/logos/sslg-logo.png"
             alt="SSLG Logo"
-            width={48}
-            height={48}
+            width={44}
+            height={44}
             loading="eager"
             decoding="sync"
           />
@@ -161,56 +204,119 @@ export default function Header() {
 
         <div className="nav-actions">
           {studentProfile ? (
-            <div className="student-session">
-              <Link
-                className="student-session-badge"
-                to="/student-dashboard"
-                title="Open student dashboard"
-              >
-                <i className="fa-solid fa-user-check" aria-hidden="true"></i>
-                <span>
-                  <strong>Student</strong>
-                  <small>
-                    {studentProfile.full_name} · {studentProfile.student_id}
-                  </small>
-                </span>
-              </Link>
+            <div className="account-menu" ref={accountMenuRef}>
               <button
-                className="student-logout"
+                ref={accountTriggerRef}
                 type="button"
-                title="Sign out student account"
-                disabled={signingOut}
-                onClick={handleStudentLogout}
+                className="account-trigger"
+                aria-haspopup="menu"
+                aria-expanded={accountOpen}
+                aria-label="Open student account menu"
+                onClick={() =>
+                  setOpenAccountPath((prev) => (prev === pathname ? null : pathname))
+                }
               >
-                <i className="fa-solid fa-right-from-bracket" aria-hidden="true"></i>
-                <span>Sign out</span>
+                <span className="account-avatar" aria-hidden="true">
+                  {getStudentInitials(studentProfile.full_name)}
+                </span>
+                <span className="account-name">
+                  {getShortName(studentProfile.full_name)}
+                </span>
+                <i
+                  className={`fa-solid fa-chevron-down account-chevron${
+                    accountOpen ? ' is-open' : ''
+                  }`}
+                  aria-hidden="true"
+                ></i>
               </button>
+
+              {accountOpen && (
+                <div className="account-dropdown" role="menu">
+                  <div className="account-dropdown-header">
+                    <strong>{studentProfile.full_name}</strong>
+                    <span>
+                      {studentProfile.student_id}
+                      {studentProfile.grade_level
+                        ? ` · ${studentProfile.grade_level}`
+                        : ''}
+                    </span>
+                  </div>
+
+                  <Link
+                    to="/student-dashboard"
+                    className="account-dropdown-item"
+                    role="menuitem"
+                    onClick={closeAccountMenu}
+                  >
+                    <i className="fa-solid fa-id-card" aria-hidden="true"></i>
+                    <span>Student Dashboard</span>
+                  </Link>
+
+                  <Link
+                    to="/feedback"
+                    className="account-dropdown-item"
+                    role="menuitem"
+                    onClick={closeAccountMenu}
+                  >
+                    <i className="fa-solid fa-comment-dots" aria-hidden="true"></i>
+                    <span>Submit Feedback</span>
+                  </Link>
+
+                  <div className="account-dropdown-divider" role="separator"></div>
+
+                  <button
+                    type="button"
+                    className="account-dropdown-item is-danger"
+                    role="menuitem"
+                    disabled={signingOut}
+                    onClick={handleStudentLogout}
+                  >
+                    <i
+                      className="fa-solid fa-right-from-bracket"
+                      aria-hidden="true"
+                    ></i>
+                    <span>{signingOut ? 'Signing out…' : 'Sign out'}</span>
+                  </button>
+                </div>
+              )}
             </div>
+          ) : adminProfile ? (
+            !isStudentDashboard && (
+              <Link
+                className="nav-pill-primary"
+                to="/admin/dashboard"
+                aria-label="Open admin dashboard"
+                title="Admin dashboard"
+              >
+                <i className="fa-solid fa-user-shield" aria-hidden="true"></i>
+                <span>Admin Panel</span>
+              </Link>
+            )
           ) : (
             !isStudentDashboard && (
-              <button
-                className="student-login-link"
-                type="button"
-                aria-label="Login as student"
-                title="Student login"
-                onClick={() => openAccessGate('login')}
-              >
-                <i className="fa-solid fa-user-graduate" aria-hidden="true"></i>
-                <span>Student Login</span>
-              </button>
-            )
-          )}
+              <>
+                <button
+                  className="nav-pill-primary"
+                  type="button"
+                  aria-label="Login as student"
+                  title="Student login"
+                  onClick={() => openAccessGate('login')}
+                >
+                  <i className="fa-solid fa-user-graduate" aria-hidden="true"></i>
+                  <span>Student Login</span>
+                </button>
 
-          {!isStudentDashboard && (
-            <Link
-              className="admin-login-link"
-              to={adminProfile ? '/admin/dashboard' : '/admin/login'}
-              aria-label={adminProfile ? 'Open admin dashboard' : 'Login as admin'}
-              title={adminProfile ? 'Admin dashboard' : 'Admin login'}
-            >
-              <i className="fa-solid fa-user-shield" aria-hidden="true"></i>
-              <span>{adminProfile ? 'Admin' : 'Admin Login'}</span>
-            </Link>
+                <Link
+                  className="nav-pill-secondary"
+                  to="/admin/login"
+                  aria-label="Login as admin"
+                  title="Admin login"
+                >
+                  <i className="fa-solid fa-user-shield" aria-hidden="true"></i>
+                  <span>Admin</span>
+                </Link>
+              </>
+            )
           )}
 
           <button
@@ -225,25 +331,25 @@ export default function Header() {
               aria-hidden="true"
             ></i>
           </button>
-        </div>
 
-        <button
-          ref={menuToggleRef}
-          className="menu-toggle"
-          id="menu-toggle"
-          type="button"
-          aria-label={menuOpen ? 'Close menu' : 'Open menu'}
-          aria-expanded={menuOpen}
-          aria-controls="navbar"
-          onClick={() =>
-            setOpenMenuPath((prev) => (prev === pathname ? null : pathname))
-          }
-        >
-          <i
-            className={menuOpen ? 'fa-solid fa-xmark' : 'fa-solid fa-bars'}
-            aria-hidden="true"
-          ></i>
-        </button>
+          <button
+            ref={menuToggleRef}
+            className="menu-toggle"
+            id="menu-toggle"
+            type="button"
+            aria-label={menuOpen ? 'Close menu' : 'Open menu'}
+            aria-expanded={menuOpen}
+            aria-controls="navbar"
+            onClick={() =>
+              setOpenMenuPath((prev) => (prev === pathname ? null : pathname))
+            }
+          >
+            <i
+              className={menuOpen ? 'fa-solid fa-xmark' : 'fa-solid fa-bars'}
+              aria-hidden="true"
+            ></i>
+          </button>
+        </div>
       </header>
     </>
   );

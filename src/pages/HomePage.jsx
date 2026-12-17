@@ -1,19 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { doc, onSnapshot, runTransaction } from 'firebase/firestore';
 import { db } from '../firebase';
+import { useAuth } from '../context/AuthContext';
 import OfficerGrid from '../components/OfficerGrid';
 
 const HERO_SLIDES = [
-  { src: '/assets/images/hero/hero-1.jpg', alt: 'INHS Campus' },
-  { src: '/assets/images/hero/hero-2.jpg', alt: 'SSLG Officers' },
-  { src: '/assets/images/hero/hero-3.jpg', alt: 'Students' },
-];
-
-const TYPING_WORDS = [
-  'Servire et Excellentia.',
-  'Service and Excellence.',
-  'Building a Better INHS.',
-  'Creating Opportunities for Every Learner.',
+  { src: '/assets/images/hero/hero-1.jpg', alt: 'INHS Campus', label: 'INHS Campus' },
+  { src: '/assets/images/hero/hero-2.jpg', alt: 'SSLG Officers', label: 'SSLG Leadership' },
+  { src: '/assets/images/hero/hero-3.jpg', alt: 'INHS Learners', label: 'Learner Community' },
 ];
 
 function AnimatedStatCard({ icon, target, label, delayClass, isLiveValue = false }) {
@@ -91,58 +86,23 @@ function AnimatedStatCard({ icon, target, label, delayClass, isLiveValue = false
 }
 
 export default function HomePage() {
+  const { studentProfile, adminProfile, openAccessGate } = useAuth();
   const [slideIndex, setSlideIndex] = useState(0);
-  const [typedText, setTypedText] = useState('');
+  const [isPaused, setIsPaused] = useState(false);
   const [statsHeadingRevealed, setStatsHeadingRevealed] = useState(false);
   const [totalVisits, setTotalVisits] = useState(1);
   const statsHeaderRef = useRef(null);
 
   const visitTxInFlightRef = useRef(false);
 
-  // Hero slider auto-advance (restarts interval on slide change)
+  // Hero slider auto-advance (restarts interval on slide change; stops while paused)
   useEffect(() => {
+    if (isPaused) return undefined;
     const timer = window.setInterval(() => {
       setSlideIndex((prev) => (prev + 1) % HERO_SLIDES.length);
-    }, 5000);
+    }, 5500);
     return () => window.clearInterval(timer);
-  }, [slideIndex]);
-
-  // Hero typing effect
-  useEffect(() => {
-    let wordIdx = 0;
-    let charIdx = 0;
-    let deleting = false;
-    let timerId = null;
-    let cancelled = false;
-
-    const step = () => {
-      if (cancelled) return;
-      const word = TYPING_WORDS[wordIdx];
-      if (!deleting) {
-        charIdx += 1;
-        setTypedText(word.substring(0, charIdx));
-        if (charIdx >= word.length) {
-          deleting = true;
-          timerId = window.setTimeout(step, 1800);
-          return;
-        }
-      } else {
-        charIdx -= 1;
-        setTypedText(word.substring(0, charIdx));
-        if (charIdx <= 0) {
-          deleting = false;
-          wordIdx = (wordIdx + 1) % TYPING_WORDS.length;
-        }
-      }
-      timerId = window.setTimeout(step, deleting ? 40 : 80);
-    };
-
-    timerId = window.setTimeout(step, 120);
-    return () => {
-      cancelled = true;
-      window.clearTimeout(timerId);
-    };
-  }, []);
+  }, [slideIndex, isPaused]);
 
   // Statistics heading scroll reveal
   useEffect(() => {
@@ -242,22 +202,27 @@ export default function HomePage() {
         <div className="hero-overlay"></div>
 
         <div className="hero-content">
-          <div className="hero-badge">
-            <i className="fa-solid fa-award" aria-hidden="true"></i>
-            Official SSLG Website
+          <div className="hero-eyebrow">
+            <span className="hero-eyebrow-dot" aria-hidden="true"></span>
+            <span>SY 2026–2027 · Official INHS SSLG Portal</span>
           </div>
 
-          <div className="hero-logos">
+          <div className="hero-crests" aria-label="Iloilo National High School and SSLG crests">
             <img
               src="/assets/logos/inhs-logo.png"
               alt="INHS Logo"
+              width={64}
+              height={64}
               loading="eager"
               decoding="sync"
               fetchPriority="high"
             />
+            <span className="hero-crest-divider" aria-hidden="true"></span>
             <img
               src="/assets/logos/sslg-logo.png"
               alt="SSLG Logo"
+              width={64}
+              height={64}
               loading="eager"
               decoding="sync"
               fetchPriority="high"
@@ -265,44 +230,96 @@ export default function HomePage() {
           </div>
 
           <h1>Iloilo National High School</h1>
-          <h2>Supreme Secondary Learner Government</h2>
+          <p className="hero-org">Supreme Secondary Learner Government</p>
 
           <p className="hero-subtitle">
-            Leading with Integrity • Serving with Excellence • Empowering Every Learner
+            Leading with Integrity · Serving with Excellence · Empowering Every Learner
           </p>
 
-          <p id="typing-text">{typedText}</p>
+          <p className="hero-motto">
+            <span>Servire et Excellentia</span> — Service and Excellence
+          </p>
+
+          <div className="hero-actions">
+            <Link to="/announcements" className="hero-cta hero-cta-primary">
+              <span>Latest Announcements</span>
+              <i className="fa-solid fa-arrow-right" aria-hidden="true"></i>
+            </Link>
+
+            {studentProfile ? (
+              <Link to="/student-dashboard" className="hero-cta hero-cta-secondary">
+                <i className="fa-solid fa-id-card" aria-hidden="true"></i>
+                <span>Student Dashboard</span>
+              </Link>
+            ) : adminProfile ? (
+              <Link to="/admin/dashboard" className="hero-cta hero-cta-secondary">
+                <i className="fa-solid fa-user-shield" aria-hidden="true"></i>
+                <span>Admin Dashboard</span>
+              </Link>
+            ) : (
+              <button
+                type="button"
+                className="hero-cta hero-cta-secondary"
+                onClick={() => openAccessGate('login')}
+              >
+                <i className="fa-solid fa-user-graduate" aria-hidden="true"></i>
+                <span>Student Portal</span>
+              </button>
+            )}
+          </div>
         </div>
 
-        <button
-          className="hero-arrow prev"
-          type="button"
-          aria-label="Previous slide"
-          onClick={prevSlide}
-        >
-          <i className="fa-solid fa-chevron-left"></i>
-        </button>
+        <div className="hero-controls" role="region" aria-label="Hero slideshow controls">
+          <button
+            className="hero-ctrl-btn"
+            type="button"
+            aria-label="Previous slide"
+            onClick={prevSlide}
+          >
+            <i className="fa-solid fa-chevron-left" aria-hidden="true"></i>
+          </button>
 
-        <button
-          className="hero-arrow next"
-          type="button"
-          aria-label="Next slide"
-          onClick={nextSlide}
-        >
-          <i className="fa-solid fa-chevron-right"></i>
-        </button>
+          <div className="hero-progress-group" role="tablist" aria-label="Slide selector">
+            {HERO_SLIDES.map((slide, idx) => (
+              <button
+                key={slide.alt}
+                className={`hero-progress-pill${idx === slideIndex ? ' active' : ''}`}
+                type="button"
+                role="tab"
+                aria-selected={idx === slideIndex}
+                aria-label={`Show slide ${idx + 1}: ${slide.label}`}
+                aria-current={idx === slideIndex ? 'true' : undefined}
+                onClick={() => setSlideIndex(idx)}
+              ></button>
+            ))}
+          </div>
 
-        <div className="hero-dots">
-          {HERO_SLIDES.map((slide, idx) => (
-            <button
-              key={slide.alt}
-              className={`dot${idx === slideIndex ? ' active' : ''}`}
-              type="button"
-              aria-label={`Show slide ${idx + 1}`}
-              aria-current={idx === slideIndex ? 'true' : undefined}
-              onClick={() => setSlideIndex(idx)}
-            ></button>
-          ))}
+          <button
+            className="hero-ctrl-btn"
+            type="button"
+            aria-label={isPaused ? 'Resume slideshow' : 'Pause slideshow'}
+            aria-pressed={isPaused}
+            title={isPaused ? 'Resume slideshow' : 'Pause slideshow'}
+            onClick={() => setIsPaused((prev) => !prev)}
+          >
+            <i
+              className={isPaused ? 'fa-solid fa-play' : 'fa-solid fa-pause'}
+              aria-hidden="true"
+            ></i>
+          </button>
+
+          <button
+            className="hero-ctrl-btn"
+            type="button"
+            aria-label="Next slide"
+            onClick={nextSlide}
+          >
+            <i className="fa-solid fa-chevron-right" aria-hidden="true"></i>
+          </button>
+
+          <span className="hero-slide-meta" aria-live="polite">
+            0{slideIndex + 1} / 0{HERO_SLIDES.length} · {HERO_SLIDES[slideIndex].label}
+          </span>
         </div>
       </section>
 

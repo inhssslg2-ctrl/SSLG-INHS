@@ -118,9 +118,9 @@ select{
     --admin-quota-depleted-border:#fed7aa;
     --admin-quota-depleted-text:#9a3412;
 
-    --chrome-announcement-height:40px;
-    --chrome-header-height:80px;
-    --chrome-header-scrolled-height:70px;
+    --chrome-announcement-height:36px;
+    --chrome-header-height:76px;
+    --chrome-header-scrolled-height:66px;
     --chrome-total-height:calc(var(--chrome-announcement-height) + var(--chrome-header-height));
     --chrome-total-scrolled-height:calc(var(--chrome-announcement-height) + var(--chrome-header-scrolled-height));
     --chrome-gutter-x:8%;
