@@ -18,8 +18,8 @@ Live site: [https://iloilonhs-sslg.vercel.app](https://iloilonhs-sslg.vercel.app
 ### Access Gate & Student Authentication
 - **Role-Based Access Gate (`#entryGate`):** Presents Guest access, Student Login, Student Registration, and Admin Login options on first visit.
 - **Locked `@iloilonhs.edu.ph` School Email:** Split email field with a fixed `@iloilonhs.edu.ph` suffix during registration; automatically strips the domain if a full INHS email is pasted and blocks non-INHS domains on both the client and Firestore Security Rules (`create`).
-- **Email Verification & Account Recovery:** Sends a Firebase verification email upon student registration, requires verified emails to sign in or restore student sessions, provides a 1-click **Resend verification email** button, supports logging in with **Student ID or School Email**, and includes a **Forgot password?** reset flow.
-- **First-Party Auth Action Handler (`/auth/action`):** Handles `verifyEmail`, `resetPassword`, and `recoverEmail` links directly inside the app using the initialized Firebase config (preventing Firebase's hosted handler errors if `apiKey=` is omitted in query params).
+- **Seamless Sign-In & Recovery:** Newly registered `@iloilonhs.edu.ph` students are signed in automatically right after account creation (without blocking on email-verification links). Students can log in using either **Student ID or School Email** and use the **Forgot password?** reset flow.
+- **First-Party Auth Action Handler (`/auth/action`):** Built-in handler for `verifyEmail`, `resetPassword`, and `recoverEmail` action links ready for use once custom email templates or a backend mailer are enabled.
 - **Show/Hide Password Toggles:** Reusable eye-icon toggle (`PasswordInput`) on all password inputs across Student Login, Student Registration, Password Reset, Student Dashboard, Admin Login, and Officer creation.
 
 ### Student Dashboard & Feedback
@@ -139,21 +139,9 @@ To deploy changes made to `firestore.rules`:
 npx -y firebase-tools@latest deploy --only firestore:rules --project inhs-studentsphere-2627
 ```
 
-### Email Action URL Setup (Fixes `"The selected page mode is invalid."` / empty `apiKey=`)
+### Optional Custom Email Action URL (`/auth/action`)
 
-Firebase Authentication email templates (such as **Email address verification** and **Password reset**) are managed in the Firebase Console and cannot be modified through `firebase.json` or `firebase deploy`. If verification links point to `inhs-studentsphere-2627.firebaseapp.com/__/auth/action?...&apiKey=&lang=en` with an empty `apiKey`, configure the project's templates once in the Firebase Console:
-
-1. Open **[Firebase Console → Authentication → Templates](https://console.firebase.google.com/project/inhs-studentsphere-2627/authentication/emails)**.
-2. Click **Email address verification** → **Edit** (pencil icon) → **Customize action URL**, and set the URL to:
-   ```text
-   https://iloilonhs-sslg.vercel.app/auth/action
-   ```
-   *(If the template was previously modified and parameters look out of sync, click **Reset template** first before saving your custom action URL.)*
-3. Repeat the same **Customize action URL** step for **Password reset**:
-   ```text
-   https://iloilonhs-sslg.vercel.app/auth/action
-   ```
-4. Open **[Firebase Console → Authentication → Settings → Authorized domains](https://console.firebase.google.com/project/inhs-studentsphere-2627/authentication/settings)** and ensure `iloilonhs-sslg.vercel.app` (and `localhost` for local testing) are listed.
+The codebase includes a first-party `/auth/action` page (`src/pages/AuthActionPage.jsx`). If Firebase Console custom email template updates are unlocked on the project later (or paired with a custom backend mailer), set **Email address verification** and **Password reset** Action URLs to `https://iloilonhs-sslg.vercel.app/auth/action` under **[Authentication → Templates](https://console.firebase.google.com/project/inhs-studentsphere-2627/authentication/emails)** and ensure `iloilonhs-sslg.vercel.app` is listed under **[Authorized domains](https://console.firebase.google.com/project/inhs-studentsphere-2627/authentication/settings)**.
 
 ### Firestore Collections Overview
 

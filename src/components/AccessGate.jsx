@@ -20,7 +20,6 @@ export default function AccessGate() {
     toast,
     loginStudent,
     registerStudent,
-    resendStudentVerification,
     sendStudentPasswordReset,
   } = useAuth();
 
@@ -39,8 +38,6 @@ export default function AccessGate() {
   const [loginStudentId, setLoginStudentId] = useState('');
   const [loginPassword, setLoginPassword] = useState('');
   const [loginBusy, setLoginBusy] = useState(false);
-  const [resendBusy, setResendBusy] = useState(false);
-  const [loginNeedsVerification, setLoginNeedsVerification] = useState(false);
   const [loginStatus, setLoginStatus] = useState({ message: '', type: '' });
 
   // Register form state
@@ -84,7 +81,6 @@ export default function AccessGate() {
 
   const switchView = (nextView, nextLoginMessage = null, hasPrefilledId = false) => {
     setLoginStatus(nextLoginMessage || { message: '', type: '' });
-    setLoginNeedsVerification(false);
     setRegStatus({ message: '', type: '' });
     setRegEmailError('');
     setResetStatus({ message: '', type: '' });
@@ -243,7 +239,6 @@ export default function AccessGate() {
   const handleLoginSubmit = async (e) => {
     e.preventDefault();
     setLoginBusy(true);
-    setLoginNeedsVerification(false);
     setLoginStatus({ message: 'Signing you in…', type: '' });
 
     try {
@@ -255,44 +250,12 @@ export default function AccessGate() {
         `Welcome back, ${student.full_name || 'student'}!`
       );
     } catch (err) {
-      if (err?.code === 'auth/email-not-verified') {
-        setLoginNeedsVerification(true);
-      }
       setLoginStatus({
         message: err?.message || 'Invalid Student ID/email or password.',
         type: 'error',
       });
     } finally {
       setLoginBusy(false);
-    }
-  };
-
-  const handleResendVerification = async () => {
-    setResendBusy(true);
-    setLoginStatus({ message: 'Sending verification email…', type: '' });
-
-    try {
-      const result = await resendStudentVerification(loginStudentId, loginPassword);
-      if (result.alreadyVerified) {
-        setLoginNeedsVerification(false);
-        setLoginStatus({
-          message:
-            'Your email is already verified! Click "Continue to student access" to sign in.',
-          type: 'success',
-        });
-      } else {
-        setLoginStatus({
-          message: `Verification email sent to ${result.email}! Check your inbox (and spam folder).`,
-          type: 'success',
-        });
-      }
-    } catch (err) {
-      setLoginStatus({
-        message: err?.message || 'Unable to resend verification email right now.',
-        type: 'error',
-      });
-    } finally {
-      setResendBusy(false);
     }
   };
 
@@ -339,7 +302,7 @@ export default function AccessGate() {
     setRegStatus({ message: 'Creating your student account…', type: '' });
 
     try {
-      const result = await registerStudent({
+      const student = await registerStudent({
         name: regName,
         studentId: regStudentId,
         email: fullEmail,
@@ -348,7 +311,6 @@ export default function AccessGate() {
         password: regPassword,
       });
 
-      // Reset register fields & switch to login prefilled with Student ID
       setRegName('');
       setRegStudentId('');
       setRegEmailLocal('');
@@ -357,20 +319,11 @@ export default function AccessGate() {
       setRegGradeLevel('');
       setRegPassword('');
       setRegConfirmPassword('');
-      setLoginStudentId(result.studentId);
-      switchView(
-        'login',
-        {
-          message: result.verificationEmailSent
-            ? `Account created! We sent a verification link to ${result.email}. Verify your email before signing in.`
-            : `Account created for ${result.email}. Please use "Resend verification email" below to verify your email before signing in.`,
-          type: 'success',
-        },
-        Boolean(result.studentId)
+      setRegStatus({ message: 'Account created successfully.', type: 'success' });
+      dismissGate(
+        'Account created!',
+        `Welcome to INHS StudentSphere, ${student.full_name || 'student'}!`
       );
-      if (!result.verificationEmailSent) {
-        setLoginNeedsVerification(true);
-      }
     } catch (err) {
       setRegStatus({
         message: err?.message || 'Could not complete registration.',
@@ -605,11 +558,8 @@ export default function AccessGate() {
                       autoComplete="username"
                       placeholder="Enter your student ID or @iloilonhs.edu.ph email"
                       value={loginStudentId}
-                      onChange={(e) => {
-                        setLoginStudentId(e.target.value);
-                        if (loginNeedsVerification) setLoginNeedsVerification(false);
-                      }}
-                      disabled={loginBusy || resendBusy}
+                      onChange={(e) => setLoginStudentId(e.target.value)}
+                      disabled={loginBusy}
                       required
                     />
                   </label>
@@ -623,11 +573,8 @@ export default function AccessGate() {
                       autoComplete="current-password"
                       placeholder="Enter your password"
                       value={loginPassword}
-                      onChange={(e) => {
-                        setLoginPassword(e.target.value);
-                        if (loginNeedsVerification) setLoginNeedsVerification(false);
-                      }}
-                      disabled={loginBusy || resendBusy}
+                      onChange={(e) => setLoginPassword(e.target.value)}
+                      disabled={loginBusy}
                       required
                     />
                   </label>
@@ -636,7 +583,7 @@ export default function AccessGate() {
                     <button
                       type="button"
                       className="login-inline-link"
-                      disabled={loginBusy || resendBusy}
+                      disabled={loginBusy}
                       onClick={() => switchView('reset')}
                     >
                       Forgot password?
@@ -646,7 +593,7 @@ export default function AccessGate() {
                   <button
                     className="login-submit"
                     type="submit"
-                    disabled={loginBusy || resendBusy}
+                    disabled={loginBusy}
                   >
                     {loginBusy ? 'Signing you in…' : 'Continue to student access'}
                   </button>
@@ -660,22 +607,6 @@ export default function AccessGate() {
                 >
                   {loginStatus.message}
                 </p>
-
-                {loginNeedsVerification && (
-                  <button
-                    type="button"
-                    className="resend-verification-btn"
-                    disabled={loginBusy || resendBusy}
-                    onClick={handleResendVerification}
-                  >
-                    <i className="fa-regular fa-envelope" aria-hidden="true"></i>
-                    <span>
-                      {resendBusy
-                        ? 'Sending verification email…'
-                        : 'Resend verification email'}
-                    </span>
-                  </button>
-                )}
 
                 <button
                   className="form-switch"

@@ -5,7 +5,6 @@ import {
   createUserWithEmailAndPassword,
   onAuthStateChanged,
   reauthenticateWithCredential,
-  sendEmailVerification,
   sendPasswordResetEmail,
   signInWithEmailAndPassword,
   signOut,
@@ -273,32 +272,6 @@ export function AuthProvider({ children }) {
 
       const finishInitialLoad = () => {
         if (!adminLoaded || !studentLoaded) return;
-
-        // Require verified email for restored student sessions; admins use internal local emails.
-        if (!latestAdmin && latestStudent && !user.emailVerified) {
-          latestStudent = null;
-          setStudentProfile(null);
-          setFirebaseUser(null);
-          signOut(auth).catch(() => {});
-          setAuthLoading(false);
-
-          if (!initialGateCheckedRef.current) {
-            initialGateCheckedRef.current = true;
-            const alreadyDismissed =
-              safeGetSessionItem('sslg_gate_dismissed') === '1';
-            const isStandaloneAuthRoute =
-              window.location.pathname.startsWith('/admin') ||
-              window.location.pathname.startsWith('/auth/');
-            if (!alreadyDismissed && !isStandaloneAuthRoute) {
-              setGateDismissible(false);
-              setGateView('welcome');
-              setGateOpen(true);
-              document.body.classList.add('entry-gate-open');
-            }
-          }
-          return;
-        }
-
         setAuthLoading(false);
 
         if (!initialGateCheckedRef.current) {
@@ -352,15 +325,7 @@ export function AuthProvider({ children }) {
       unsubStudent = onSnapshot(
         doc(db, 'students', user.uid),
         (snap) => {
-          const nextStudent = snap.exists() ? { id: snap.id, ...snap.data() } : null;
-          if (adminLoaded && !latestAdmin && nextStudent && !user.emailVerified) {
-            latestStudent = null;
-            setStudentProfile(null);
-            studentLoaded = true;
-            finishInitialLoad();
-            return;
-          }
-          latestStudent = nextStudent;
+          latestStudent = snap.exists() ? { id: snap.id, ...snap.data() } : null;
           setStudentProfile(latestStudent);
           studentLoaded = true;
           finishInitialLoad();
@@ -433,6 +398,18 @@ export function AuthProvider({ children }) {
       await updateProfile(cred.user, { displayName: cleanName });
 
       const nowIso = new Date().toISOString();
+      const createdProfile = {
+        id: cred.user.uid,
+        uid: cred.user.uid,
+        full_name: cleanName,
+        student_id: lookupKey,
+        email: cleanEmail,
+        special_program: specialProgram,
+        grade_level: gradeLevel,
+        feedback_count: 0,
+        created_at: nowIso,
+      };
+
       const batch = writeBatch(db);
       batch.set(doc(db, 'students', cred.user.uid), {
         uid: cred.user.uid,
@@ -452,19 +429,10 @@ export function AuthProvider({ children }) {
       await batch.commit();
       committedToDb = true;
 
-      let verificationEmailSent = true;
-      try {
-        await sendEmailVerification(cred.user);
-      } catch {
-        verificationEmailSent = false;
-      }
-
-      await signOut(auth);
-      return {
-        email: cleanEmail,
-        studentId: lookupKey,
-        verificationEmailSent,
-      };
+      suppressAutoListenerRef.current = false;
+      setFirebaseUser(cred.user);
+      setStudentProfile(createdProfile);
+      return createdProfile;
     } catch (err) {
       if (createdUser && !committedToDb) {
         try {
@@ -472,11 +440,11 @@ export function AuthProvider({ children }) {
         } catch {
           // ignore rollback delete errors; still sign out below
         }
-      }
-      try {
-        await signOut(auth);
-      } catch {
-        // ignore sign-out errors during rollback
+        try {
+          await signOut(auth);
+        } catch {
+          // ignore sign-out errors during rollback
+        }
       }
       throw new Error(
         mapAuthError(err, 'Unable to create student account.', { context: 'register' }),
@@ -511,16 +479,6 @@ export function AuthProvider({ children }) {
         throw new Error('No student record found for this account.');
       }
 
-      if (!cred.user.emailVerified) {
-        await signOut(auth);
-        const verifyErr = new Error(
-          'Please verify your school email address before signing in. Check your inbox (and spam folder) for the verification link.'
-        );
-        verifyErr.code = 'auth/email-not-verified';
-        verifyErr.email = targetEmail;
-        throw verifyErr;
-      }
-
       const profileData = { id: studentSnap.id, ...studentSnap.data() };
       suppressAutoListenerRef.current = false;
       setFirebaseUser(cred.user);
@@ -532,59 +490,10 @@ export function AuthProvider({ children }) {
         setFirebaseUser(null);
         setStudentProfile(null);
       }
-      if (err?.code === 'auth/email-not-verified') {
-        throw err;
-      }
       throw new Error(
         mapAuthError(err, 'Unable to sign in right now.', { context: 'student-login' }),
         { cause: err }
       );
-    }
-  };
-
-  const resendStudentVerification = async (studentIdOrEmail, password) => {
-    const cleanInput = String(studentIdOrEmail || '').trim();
-    if (!cleanInput || !password) {
-      throw new Error(
-        'Please enter your Student ID or school email and password to resend the verification email.'
-      );
-    }
-
-    const targetEmail = await resolveStudentLoginEmail(cleanInput);
-    if (!targetEmail) {
-      throw new Error('Invalid Student ID/email or password.');
-    }
-
-    suppressAutoListenerRef.current = true;
-    try {
-      const cred = await signInWithEmailAndPassword(auth, targetEmail, password);
-      const isAlreadyVerified = Boolean(cred.user.emailVerified);
-      if (!isAlreadyVerified) {
-        await sendEmailVerification(cred.user);
-      }
-      await signOut(auth);
-      return {
-        alreadyVerified: isAlreadyVerified,
-        email: targetEmail,
-      };
-    } catch (err) {
-      try {
-        await signOut(auth);
-      } catch {
-        // ignore sign-out errors
-      }
-      throw new Error(
-        mapAuthError(err, 'Unable to resend verification email right now.', {
-          context: 'student-login',
-        }),
-        { cause: err }
-      );
-    } finally {
-      suppressAutoListenerRef.current = false;
-      if (!auth.currentUser) {
-        setFirebaseUser(null);
-        setStudentProfile(null);
-      }
     }
   };
 
@@ -868,7 +777,6 @@ export function AuthProvider({ children }) {
         showToast,
         registerStudent,
         loginStudent,
-        resendStudentVerification,
         sendStudentPasswordReset,
         loginAdmin,
         createOfficerAdminAccount,
