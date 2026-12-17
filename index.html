@@ -20,8 +20,13 @@
     />
     <!-- Favicon -->
     <link rel="icon" type="image/png" href="/assets/logos/sslg-logo.png" />
+    <!-- Preload critical brand & hero media -->
+    <link rel="preload" as="image" href="/assets/logos/inhs-logo.png" />
+    <link rel="preload" as="image" href="/assets/logos/sslg-logo.png" />
+    <link rel="preload" as="image" href="/assets/images/hero/hero-1.jpg" />
   </head>
   <body>
+    <script>try{if(localStorage.getItem('theme')==='dark'){document.body.classList.add('dark');document.documentElement.setAttribute('data-theme','dark');}}catch{}</script>
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>

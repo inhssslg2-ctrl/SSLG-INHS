@@ -24,7 +24,22 @@ function AnimatedStatCard({ icon, target, label, delayClass, isLiveValue = false
 
   useEffect(() => {
     const el = cardRef.current;
-    if (!el) return;
+    if (!el) return undefined;
+
+    let rafId = null;
+
+    if (typeof IntersectionObserver === 'undefined') {
+      rafId = window.requestAnimationFrame(() => {
+        setRevealed(true);
+        if (!isLiveValue && !animatedRef.current) {
+          animatedRef.current = true;
+          setDisplayValue(target);
+        }
+      });
+      return () => {
+        if (rafId !== null) window.cancelAnimationFrame(rafId);
+      };
+    }
 
     const observer = new IntersectionObserver(
       (entries) => {
@@ -39,12 +54,12 @@ function AnimatedStatCard({ icon, target, label, delayClass, isLiveValue = false
                 const progress = Math.min((now - startTime) / duration, 1);
                 setDisplayValue(Math.floor(progress * target));
                 if (progress < 1) {
-                  requestAnimationFrame(tick);
+                  rafId = window.requestAnimationFrame(tick);
                 } else {
                   setDisplayValue(target);
                 }
               };
-              requestAnimationFrame(tick);
+              rafId = window.requestAnimationFrame(tick);
             }
           }
         });
@@ -53,7 +68,10 @@ function AnimatedStatCard({ icon, target, label, delayClass, isLiveValue = false
     );
 
     observer.observe(el);
-    return () => observer.disconnect();
+    return () => {
+      observer.disconnect();
+      if (rafId !== null) window.cancelAnimationFrame(rafId);
+    };
   }, [target, isLiveValue]);
 
   const valueToShow = isLiveValue ? target : displayValue;
@@ -79,13 +97,15 @@ export default function HomePage() {
   const [totalVisits, setTotalVisits] = useState(1);
   const statsHeaderRef = useRef(null);
 
-  // Hero slider auto-advance
+  const visitTxInFlightRef = useRef(false);
+
+  // Hero slider auto-advance (restarts interval on slide change)
   useEffect(() => {
     const timer = window.setInterval(() => {
       setSlideIndex((prev) => (prev + 1) % HERO_SLIDES.length);
     }, 5000);
     return () => window.clearInterval(timer);
-  }, []);
+  }, [slideIndex]);
 
   // Hero typing effect
   useEffect(() => {
@@ -93,8 +113,10 @@ export default function HomePage() {
     let charIdx = 0;
     let deleting = false;
     let timerId = null;
+    let cancelled = false;
 
     const step = () => {
+      if (cancelled) return;
       const word = TYPING_WORDS[wordIdx];
       if (!deleting) {
         charIdx += 1;
@@ -116,13 +138,20 @@ export default function HomePage() {
     };
 
     timerId = window.setTimeout(step, 120);
-    return () => window.clearTimeout(timerId);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timerId);
+    };
   }, []);
 
   // Statistics heading scroll reveal
   useEffect(() => {
     const el = statsHeaderRef.current;
-    if (!el) return;
+    if (!el) return undefined;
+    if (typeof IntersectionObserver === 'undefined') {
+      const rafId = window.requestAnimationFrame(() => setStatsHeadingRevealed(true));
+      return () => window.cancelAnimationFrame(rafId);
+    }
     const observer = new IntersectionObserver(
       (entries) => {
         if (entries.some((e) => e.isIntersecting)) {
@@ -152,8 +181,15 @@ export default function HomePage() {
     );
 
     const countedKey = 'sslg_visit_counted';
-    if (!sessionStorage.getItem(countedKey)) {
-      sessionStorage.setItem(countedKey, '1');
+    let alreadyCounted;
+    try {
+      alreadyCounted = sessionStorage.getItem(countedKey) === '1';
+    } catch {
+      alreadyCounted = false;
+    }
+
+    if (!alreadyCounted && !visitTxInFlightRef.current) {
+      visitTxInFlightRef.current = true;
       runTransaction(db, async (tx) => {
         const snap = await tx.get(statsRef);
         if (!snap.exists()) {
@@ -162,9 +198,20 @@ export default function HomePage() {
           const current = Number(snap.data().total_visits) || 0;
           tx.update(statsRef, { total_visits: current + 1 });
         }
-      }).catch(() => {
-        // ignore transient errors
-      });
+      })
+        .then(() => {
+          try {
+            sessionStorage.setItem(countedKey, '1');
+          } catch {
+            // ignore storage errors
+          }
+        })
+        .catch(() => {
+          // ignore transient errors so subsequent visits can retry
+        })
+        .finally(() => {
+          visitTxInFlightRef.current = false;
+        });
     }
 
     return () => unsub();
@@ -185,6 +232,9 @@ export default function HomePage() {
               src={slide.src}
               className={`slide${idx === slideIndex ? ' active' : ''}`}
               alt={slide.alt}
+              loading="eager"
+              decoding="async"
+              fetchPriority={idx === 0 ? 'high' : 'auto'}
             />
           ))}
         </div>
@@ -193,13 +243,25 @@ export default function HomePage() {
 
         <div className="hero-content">
           <div className="hero-badge">
-            <i className="fa-solid fa-award"></i>
+            <i className="fa-solid fa-award" aria-hidden="true"></i>
             Official SSLG Website
           </div>
 
           <div className="hero-logos">
-            <img src="/assets/logos/inhs-logo.png" alt="INHS Logo" />
-            <img src="/assets/logos/sslg-logo.png" alt="SSLG Logo" />
+            <img
+              src="/assets/logos/inhs-logo.png"
+              alt="INHS Logo"
+              loading="eager"
+              decoding="sync"
+              fetchPriority="high"
+            />
+            <img
+              src="/assets/logos/sslg-logo.png"
+              alt="SSLG Logo"
+              loading="eager"
+              decoding="sync"
+              fetchPriority="high"
+            />
           </div>
 
           <h1>Iloilo National High School</h1>
@@ -248,7 +310,12 @@ export default function HomePage() {
       <section className="president-message">
         <div className="container president-container">
           <div className="president-image">
-            <img src="/assets/images/officers/president.png" alt="SSLG President" />
+            <img
+              src="/assets/images/officers/president.png"
+              alt="SSLG President"
+              loading="eager"
+              decoding="async"
+            />
           </div>
 
           <div className="president-content">
@@ -353,7 +420,12 @@ export default function HomePage() {
 
         <div className="project-grid">
           <div className="project-card">
-            <img src="/assets/images/projects/project-1.jpg" alt="Brigada Eskwela" />
+            <img
+              src="/assets/images/projects/project-1.jpg"
+              alt="Brigada Eskwela"
+              loading="eager"
+              decoding="async"
+            />
             <div className="project-content">
               <h3>Brigada Eskwela</h3>
               <p>
@@ -364,7 +436,12 @@ export default function HomePage() {
           </div>
 
           <div className="project-card">
-            <img src="/assets/images/projects/project-2.jpg" alt="LakTun 2026" />
+            <img
+              src="/assets/images/projects/project-2.jpg"
+              alt="LakTun 2026"
+              loading="eager"
+              decoding="async"
+            />
             <div className="project-content">
               <h3>LakTun 2026: DoraKada Adventure</h3>
               <p>
@@ -374,7 +451,12 @@ export default function HomePage() {
           </div>
 
           <div className="project-card">
-            <img src="/assets/images/projects/project-3.png" alt="Leadership Training" />
+            <img
+              src="/assets/images/projects/project-3.png"
+              alt="Leadership Training"
+              loading="eager"
+              decoding="async"
+            />
             <div className="project-content">
               <h3>Leadership Training</h3>
               <p>
@@ -393,6 +475,8 @@ export default function HomePage() {
             <img
               src="/assets/images/campus/inhs-campus.jpg"
               alt="Iloilo National High School"
+              loading="eager"
+              decoding="async"
             />
           </div>
 
@@ -556,7 +640,7 @@ export default function HomePage() {
                 width="100%"
                 height="350"
                 style={{ border: 0, borderRadius: '18px' }}
-                allowFullScreen=""
+                allowFullScreen
                 loading="lazy"
               ></iframe>
             </div>

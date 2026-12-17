@@ -40,6 +40,22 @@ export function usernameToAdminEmail(usernameOrEmail) {
   return `${clean || 'admin'}@admin.inhs-sslg.local`;
 }
 
+function safeGetSessionItem(key) {
+  try {
+    return sessionStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+function safeSetStorage(storage, key, value) {
+  try {
+    storage.setItem(key, value);
+  } catch {
+    // ignore storage errors
+  }
+}
+
 const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
@@ -51,10 +67,19 @@ export function AuthProvider({ children }) {
   // Access Gate & Toast UI state
   const [gateOpen, setGateOpen] = useState(false);
   const [gateView, setGateView] = useState('welcome'); // 'welcome' | 'login' | 'register'
+  const [gateDismissible, setGateDismissible] = useState(false);
   const [toast, setToast] = useState({ visible: false, title: '', message: '' });
   const toastTimerRef = useRef(null);
   const initialGateCheckedRef = useRef(false);
   const suppressAutoListenerRef = useRef(false);
+
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current) {
+        window.clearTimeout(toastTimerRef.current);
+      }
+    };
+  }, []);
 
   const showToast = useCallback((title, message) => {
     if (toastTimerRef.current) {
@@ -72,12 +97,9 @@ export function AuthProvider({ children }) {
       toastMessage = 'You’re browsing the public INHS SSLG website.'
     ) => {
       setGateOpen(false);
+      setGateDismissible(false);
       document.body.classList.remove('entry-gate-open', 'access-session-pending');
-      try {
-        sessionStorage.setItem('sslg_gate_dismissed', '1');
-      } catch {
-        // ignore storage errors
-      }
+      safeSetStorage(sessionStorage, 'sslg_gate_dismissed', '1');
       if (toastTitle) {
         showToast(toastTitle, toastMessage);
       }
@@ -85,8 +107,9 @@ export function AuthProvider({ children }) {
     [showToast]
   );
 
-  const openAccessGate = useCallback((view = 'welcome') => {
+  const openAccessGate = useCallback((view = 'welcome', options = {}) => {
     setGateView(view);
+    setGateDismissible(options.dismissible ?? true);
     setGateOpen(true);
     document.body.classList.add('entry-gate-open');
   }, []);
@@ -119,9 +142,10 @@ export function AuthProvider({ children }) {
         if (!initialGateCheckedRef.current) {
           initialGateCheckedRef.current = true;
           const alreadyDismissed =
-            sessionStorage.getItem('sslg_gate_dismissed') === '1';
+            safeGetSessionItem('sslg_gate_dismissed') === '1';
           const isAdminRoute = window.location.pathname.startsWith('/admin');
           if (!alreadyDismissed && !isAdminRoute) {
+            setGateDismissible(false);
             setGateView('welcome');
             setGateOpen(true);
             document.body.classList.add('entry-gate-open');
@@ -143,15 +167,11 @@ export function AuthProvider({ children }) {
         if (!initialGateCheckedRef.current) {
           initialGateCheckedRef.current = true;
           const alreadyDismissed =
-            sessionStorage.getItem('sslg_gate_dismissed') === '1';
+            safeGetSessionItem('sslg_gate_dismissed') === '1';
           const isAdminRoute = window.location.pathname.startsWith('/admin');
 
           if (latestAdmin) {
-            try {
-              localStorage.setItem('sslg_admin_logged_in', '1');
-            } catch {
-              // ignore
-            }
+            safeSetStorage(localStorage, 'sslg_admin_logged_in', '1');
             if (!alreadyDismissed && !isAdminRoute) {
               dismissGate(
                 'Admin session restored',
@@ -166,6 +186,7 @@ export function AuthProvider({ children }) {
               );
             }
           } else if (!alreadyDismissed && !isAdminRoute) {
+            setGateDismissible(false);
             setGateView('welcome');
             setGateOpen(true);
             document.body.classList.add('entry-gate-open');
@@ -239,8 +260,10 @@ export function AuthProvider({ children }) {
     }
 
     suppressAutoListenerRef.current = true;
+    let createdUser = null;
     try {
       const cred = await createUserWithEmailAndPassword(auth, cleanEmail, password);
+      createdUser = cred.user;
       await updateProfile(cred.user, { displayName: cleanName });
 
       const nowIso = new Date().toISOString();
@@ -263,6 +286,18 @@ export function AuthProvider({ children }) {
       await batch.commit();
       await signOut(auth);
     } catch (err) {
+      if (createdUser) {
+        try {
+          await createdUser.delete();
+        } catch {
+          // ignore rollback delete errors; still sign out below
+        }
+        try {
+          await signOut(auth);
+        } catch {
+          // ignore sign-out errors during rollback
+        }
+      }
       if (err?.code === 'auth/email-already-in-use') {
         throw new Error('That school email is already registered.', { cause: err });
       }
@@ -280,17 +315,21 @@ export function AuthProvider({ children }) {
 
   const loginStudent = async (studentIdOrEmail, password) => {
     const cleanInput = String(studentIdOrEmail || '').trim();
-    let targetEmail = cleanInput;
-
-    if (!cleanInput.includes('@')) {
-      const lookupSnap = await getDoc(doc(db, 'student_id_lookup', cleanInput));
-      if (!lookupSnap.exists()) {
-        throw new Error('Invalid Student ID or password.');
-      }
-      targetEmail = lookupSnap.data().email;
+    if (!cleanInput || !password) {
+      throw new Error('Please enter both your Student ID and password.');
     }
 
     try {
+      let targetEmail = cleanInput;
+
+      if (!cleanInput.includes('@')) {
+        const lookupSnap = await getDoc(doc(db, 'student_id_lookup', cleanInput));
+        if (!lookupSnap.exists()) {
+          throw new Error('Invalid Student ID or password.');
+        }
+        targetEmail = lookupSnap.data().email;
+      }
+
       const cred = await signInWithEmailAndPassword(auth, targetEmail, password);
       const studentSnap = await getDoc(doc(db, 'students', cred.user.uid));
       if (!studentSnap.exists()) {
@@ -388,8 +427,10 @@ export function AuthProvider({ children }) {
           'First-time President setup requires a password of at least 8 characters.'
         );
       }
+      let createdUser = null;
       try {
         const cred = await createUserWithEmailAndPassword(auth, email, password);
+        createdUser = cred.user;
         const cleanUsername = rawUsername.includes('@')
           ? rawUsername.split('@')[0]
           : rawUsername;
@@ -412,9 +453,21 @@ export function AuthProvider({ children }) {
         await batch.commit();
 
         await seedInitialWebsiteRecordsIfEmpty();
-        localStorage.setItem('sslg_admin_logged_in', '1');
+        safeSetStorage(localStorage, 'sslg_admin_logged_in', '1');
         return { uid: cred.user.uid, username: cleanUsername, role: 'president' };
       } catch (err) {
+        if (createdUser) {
+          try {
+            await createdUser.delete();
+          } catch {
+            // ignore rollback delete errors
+          }
+          try {
+            await signOut(auth);
+          } catch {
+            // ignore sign-out errors during rollback
+          }
+        }
         throw new Error(
           err?.message || 'Failed to initialize first SSLG administrator.',
           { cause: err }
@@ -434,7 +487,7 @@ export function AuthProvider({ children }) {
           'Only SSLG administrators and officers may access the admin panel.'
         );
       }
-      localStorage.setItem('sslg_admin_logged_in', '1');
+      safeSetStorage(localStorage, 'sslg_admin_logged_in', '1');
       return { id: adminSnap.id, ...adminSnap.data() };
     } catch (err) {
       if (
@@ -455,6 +508,7 @@ export function AuthProvider({ children }) {
     const cleanUsername = String(username || '').trim();
     const email = usernameToAdminEmail(cleanUsername);
     const secondaryAuth = getSecondaryAuth();
+    let createdOfficer = null;
 
     try {
       const cred = await createUserWithEmailAndPassword(
@@ -462,8 +516,8 @@ export function AuthProvider({ children }) {
         email,
         password
       );
+      createdOfficer = cred.user;
       const newUid = cred.user.uid;
-      await signOut(secondaryAuth);
 
       const nowIso = new Date().toISOString();
       const batch = writeBatch(db);
@@ -477,10 +531,23 @@ export function AuthProvider({ children }) {
       await batch.commit();
       return newUid;
     } catch (err) {
+      if (createdOfficer) {
+        try {
+          await createdOfficer.delete();
+        } catch {
+          // ignore rollback delete errors
+        }
+      }
       if (err?.code === 'auth/email-already-in-use') {
         throw new Error('That administrator username is already in use.', { cause: err });
       }
       throw new Error(err?.message || 'Could not create administrator account.', { cause: err });
+    } finally {
+      try {
+        await signOut(secondaryAuth);
+      } catch {
+        // ignore secondary sign-out errors
+      }
     }
   };
 
@@ -528,6 +595,7 @@ export function AuthProvider({ children }) {
         authLoading,
         gateOpen,
         gateView,
+        gateDismissible,
         setGateView,
         openAccessGate,
         dismissGate,

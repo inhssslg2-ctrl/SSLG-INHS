@@ -159,6 +159,7 @@ body.access-session-pending .entry-gate-overlay {
 .dual-lockup img {
     width: 79px;
     height: 79px;
+    flex-shrink: 0;
     padding: 8px;
     object-fit: contain;
     border: 1px solid rgba(255, 255, 255, .2);
@@ -463,7 +464,8 @@ body.access-session-pending .entry-gate-overlay {
     color: var(--primary);
 }
 
-.login-view h2 {
+.login-view h2,
+.register-view h2 {
     margin: 0 0 8px;
     color: var(--dark);
     font-family: var(--access-font-heading);
@@ -471,7 +473,8 @@ body.access-session-pending .entry-gate-overlay {
     letter-spacing: -.035em;
 }
 
-.login-view > p {
+.login-view > p,
+.register-view > p {
     margin: 0 0 23px;
     color: var(--access-muted);
     font-size: .8125rem;
@@ -840,9 +843,19 @@ body.access-session-pending .entry-gate-overlay {
 }
 
 @media (max-width: 560px) {
+    .login-view h2,
+    .register-view h2 {
+        font-size: 1.65rem;
+        line-height: 1.15;
+    }
+
     .entry-dialog.is-registering {
         height: calc(100dvh - 30px);
         margin-top: 0;
+    }
+
+    .entry-dialog.is-registering .register-view > p {
+        margin-bottom: 14px;
     }
 
     .entry-dialog.is-registering .register-view .login-form {
@@ -888,9 +901,10 @@ body.access-session-pending .entry-gate-overlay {
         grid-template-rows: auto auto auto minmax(100px, 1fr) auto auto;
     }
 
-    .entry-dialog.is-registering .register-view h2 {
-        font-size: 1.75rem;
-        line-height: 1.1;
+    .entry-dialog.is-registering .register-view h2,
+    .login-view h2 {
+        font-size: 1.65rem;
+        line-height: 1.15;
     }
 
     .entry-dialog.is-registering .register-view > #registerDescription {

@@ -16,7 +16,9 @@ import { useTheme } from '../context/ThemeContext';
 import { useAuth } from '../context/AuthContext';
 import { ADMIN_ROLES, GRADE_LEVELS, INHS_PROGRAMS } from '../data/seedData';
 
-function compressImageToDataUrl(file, maxDimension = 720, quality = 0.82) {
+const MAX_PROFILE_IMAGE_CHARS = 750000;
+
+function compressImageToDataUrl(file) {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onerror = () => reject(new Error('Failed to read selected image.'));
@@ -24,23 +26,47 @@ function compressImageToDataUrl(file, maxDimension = 720, quality = 0.82) {
       const img = new Image();
       img.onerror = () => reject(new Error('Invalid image file.'));
       img.onload = () => {
-        let { width, height } = img;
-        if (width > maxDimension || height > maxDimension) {
-          if (width >= height) {
-            height = Math.round((height * maxDimension) / width);
-            width = maxDimension;
-          } else {
-            width = Math.round((width * maxDimension) / height);
-            height = maxDimension;
+        const attempts = [
+          { maxDimension: 720, quality: 0.82 },
+          { maxDimension: 720, quality: 0.65 },
+          { maxDimension: 512, quality: 0.65 },
+          { maxDimension: 512, quality: 0.5 },
+          { maxDimension: 360, quality: 0.5 },
+          { maxDimension: 360, quality: 0.38 },
+        ];
+
+        for (const { maxDimension, quality } of attempts) {
+          let { width, height } = img;
+          if (width > maxDimension || height > maxDimension) {
+            if (width >= height) {
+              height = Math.max(1, Math.round((height * maxDimension) / width));
+              width = maxDimension;
+            } else {
+              width = Math.max(1, Math.round((width * maxDimension) / height));
+              height = maxDimension;
+            }
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext('2d');
+          if (!ctx) {
+            reject(new Error('Your browser could not process the selected image.'));
+            return;
+          }
+          ctx.drawImage(img, 0, 0, width, height);
+          const dataUrl = canvas.toDataURL('image/webp', quality);
+          if (dataUrl.length < MAX_PROFILE_IMAGE_CHARS) {
+            resolve(dataUrl);
+            return;
           }
         }
-        const canvas = document.createElement('canvas');
-        canvas.width = width;
-        canvas.height = height;
-        const ctx = canvas.getContext('2d');
-        ctx.drawImage(img, 0, 0, width, height);
-        const dataUrl = canvas.toDataURL('image/webp', quality);
-        resolve(dataUrl);
+
+        reject(
+          new Error(
+            'Selected image is too large even after compression. Please choose a smaller image.'
+          )
+        );
       };
       img.src = String(reader.result);
     };
@@ -50,7 +76,10 @@ function compressImageToDataUrl(file, maxDimension = 720, quality = 0.82) {
 
 function formatShortDate(val) {
   if (!val) return '';
-  const date = new Date(String(val).replace(' ', 'T'));
+  const date =
+    typeof val?.toDate === 'function'
+      ? val.toDate()
+      : new Date(String(val).replace(' ', 'T'));
   return Number.isNaN(date.getTime())
     ? String(val)
     : date.toLocaleString(undefined, {
@@ -127,34 +156,48 @@ export default function AdminDashboardPage() {
   useEffect(() => {
     if (!adminProfile) return undefined;
 
+    const handleSnapshotError = (label) => (err) => {
+      setBanner({
+        message: err?.message || `Unable to sync ${label}. Please refresh or check permissions.`,
+        isError: true,
+      });
+    };
+
     const unsubs = [
       onSnapshot(
         query(collection(db, 'announcements'), orderBy('created_at', 'desc')),
-        (snap) => setAnnouncements(snap.docs.map((d) => ({ id: d.id, ...d.data() })))
+        (snap) => setAnnouncements(snap.docs.map((d) => ({ id: d.id, ...d.data() }))),
+        handleSnapshotError('announcements')
       ),
       onSnapshot(
         query(collection(db, 'profiles'), orderBy('display_order', 'asc')),
-        (snap) => setProfiles(snap.docs.map((d) => ({ id: d.id, ...d.data() })))
+        (snap) => setProfiles(snap.docs.map((d) => ({ id: d.id, ...d.data() }))),
+        handleSnapshotError('officer profiles')
       ),
       onSnapshot(
         query(collection(db, 'resolutions'), orderBy('passed_at', 'desc')),
-        (snap) => setResolutions(snap.docs.map((d) => ({ id: d.id, ...d.data() })))
+        (snap) => setResolutions(snap.docs.map((d) => ({ id: d.id, ...d.data() }))),
+        handleSnapshotError('resolutions')
       ),
       onSnapshot(
         query(collection(db, 'complaints'), orderBy('created_at', 'desc')),
-        (snap) => setComplaints(snap.docs.map((d) => ({ id: d.id, ...d.data() })))
+        (snap) => setComplaints(snap.docs.map((d) => ({ id: d.id, ...d.data() }))),
+        handleSnapshotError('complaints')
       ),
       onSnapshot(
         query(collection(db, 'activity_logs'), orderBy('created_at', 'desc')),
-        (snap) => setActivityLogs(snap.docs.map((d) => ({ id: d.id, ...d.data() })))
+        (snap) => setActivityLogs(snap.docs.map((d) => ({ id: d.id, ...d.data() }))),
+        handleSnapshotError('activity logs')
       ),
       onSnapshot(
         query(collection(db, 'students'), orderBy('created_at', 'desc')),
-        (snap) => setStudents(snap.docs.map((d) => ({ id: d.id, ...d.data() })))
+        (snap) => setStudents(snap.docs.map((d) => ({ id: d.id, ...d.data() }))),
+        handleSnapshotError('student records')
       ),
       onSnapshot(
         query(collection(db, 'admins'), orderBy('created_at', 'asc')),
-        (snap) => setAdmins(snap.docs.map((d) => ({ id: d.id, ...d.data() })))
+        (snap) => setAdmins(snap.docs.map((d) => ({ id: d.id, ...d.data() }))),
+        handleSnapshotError('administrator records')
       ),
     ];
 
@@ -513,8 +556,19 @@ export default function AdminDashboardPage() {
             <img
               src="/assets/logos/inhs-logo.png"
               alt="Iloilo National High School logo"
+              width={48}
+              height={48}
+              loading="eager"
+              decoding="sync"
             />
-            <img src="/assets/logos/sslg-logo.png" alt="SSLG logo" />
+            <img
+              src="/assets/logos/sslg-logo.png"
+              alt="SSLG logo"
+              width={48}
+              height={48}
+              loading="eager"
+              decoding="sync"
+            />
           </div>
           <h1>SSLG Admin Dashboard</h1>
         </div>
@@ -643,12 +697,6 @@ export default function AdminDashboardPage() {
                     name="tag"
                     value={annTag}
                     onChange={(e) => setAnnTag(e.target.value)}
-                    style={{
-                      width: '100%',
-                      padding: '13px 15px',
-                      border: '1px solid #d8e0ed',
-                      borderRadius: '10px',
-                    }}
                   >
                     <option value="general">General Announcement</option>
                     <option value="reminder">Reminder</option>
@@ -967,12 +1015,6 @@ export default function AdminDashboardPage() {
                     value={admRole}
                     onChange={(e) => setAdmRole(e.target.value)}
                     required
-                    style={{
-                      width: '100%',
-                      padding: '13px 15px',
-                      border: '1px solid #d8e0ed',
-                      borderRadius: '10px',
-                    }}
                   >
                     {ADMIN_ROLES.map((r) => (
                       <option key={r.value} value={r.value}>

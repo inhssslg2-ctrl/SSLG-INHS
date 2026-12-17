@@ -115,7 +115,7 @@ body:not(.admin-page) section[id]{
    HEADER
 =========================== */
 
-header{
+header#header{
 
     position:fixed;
 
@@ -125,11 +125,12 @@ header{
     width:100%;
     height:var(--chrome-header-height);
 
-    padding:0 var(--chrome-gutter-x);
+    padding:0 clamp(20px, 4%, 64px);
 
     display:flex;
     justify-content:space-between;
     align-items:center;
+    gap:20px;
 
     background:var(--chrome-header-background);
 
@@ -150,7 +151,7 @@ header{
 
 /* Smaller navbar after scrolling */
 
-header.scrolled{
+header#header.scrolled{
 
     height:var(--chrome-header-scrolled-height);
 
@@ -170,6 +171,8 @@ header.scrolled{
 
     gap:12px;
 
+    flex-shrink:0;
+
     color:var(--dark);
 
 }
@@ -180,7 +183,17 @@ header.scrolled{
 
     height:48px;
 
+    flex-shrink:0;
+
     object-fit:contain;
+
+}
+
+.brand-text{
+
+    min-width:0;
+
+    overflow:hidden;
 
 }
 
@@ -192,13 +205,27 @@ header.scrolled{
 
     line-height:1.2;
 
+    white-space:nowrap;
+
+    overflow:hidden;
+
+    text-overflow:ellipsis;
+
 }
 
 .brand-text span{
 
+    display:block;
+
     font-size:.80rem;
 
     color:var(--gray);
+
+    white-space:nowrap;
+
+    overflow:hidden;
+
+    text-overflow:ellipsis;
 
 }
 
@@ -206,17 +233,17 @@ header.scrolled{
    NAVIGATION
 =========================== */
 
-nav ul{
+#navbar ul{
 
     display:flex;
 
     align-items:center;
 
-    gap:35px;
+    gap:clamp(18px,2vw,32px);
 
 }
 
-nav a{
+#navbar a{
 
     position:relative;
 
@@ -224,11 +251,13 @@ nav a{
 
     font-weight:600;
 
+    white-space:nowrap;
+
     transition:.3s;
 
 }
 
-nav a::after{
+#navbar a::after{
 
     content:"";
 
@@ -249,15 +278,15 @@ nav a::after{
 
 }
 
-nav a:hover,
-nav a.active{
+#navbar a:hover,
+#navbar a.active{
 
     color:var(--primary);
 
 }
 
-nav a:hover::after,
-nav a.active::after{
+#navbar a:hover::after,
+#navbar a.active::after{
 
     width:100%;
 
@@ -471,33 +500,153 @@ nav a.active::after{
     color:var(--white);
 }
 
-/*Tung tung tung sahur */
-@media (max-width:768px){
+/* ===========================
+   RESPONSIVE NAVBAR BREAKPOINTS
+=========================== */
 
-    .student-session-badge{
-        padding:0 9px;
+@media (max-width:1380px) and (min-width:1201px){
+
+    header#header{
+        padding:0 3%;
+        gap:16px;
+    }
+
+    .brand{
+        gap:9px;
+    }
+
+    .brand img{
+        width:40px;
+        height:40px;
+    }
+
+    .brand-text h1{
+        font-size:1.08rem;
+    }
+
+    .brand-text span{
+        font-size:.72rem;
+    }
+
+    #navbar ul{
+        gap:18px;
+    }
+
+    #navbar a{
+        font-size:.92rem;
+    }
+
+    .nav-actions{
+        gap:8px;
+    }
+
+    .student-login-link,
+    .admin-login-link{
+        min-height:36px;
+        padding:0 11px;
+        gap:6px;
+        font-size:.74rem;
+    }
+
+    .nav-actions button:not(.student-logout):not(.student-login-link){
+        width:38px;
+        height:38px;
     }
 
     .student-session-badge small{
-        max-width:95px;
+        max-width:100px;
     }
 
-    .student-logout span{
-        position:absolute;
-        width:1px;
-        height:1px;
+}
+
+@media (max-width:1200px){
+
+    header#header{
+        padding:0 4%;
+        gap:10px;
+    }
+
+    .brand{
+        min-width:0;
+        flex:1 1 auto;
+        gap:8px;
+    }
+
+    .brand img{
+        width:40px;
+        height:40px;
+    }
+
+    .brand-text{
+        min-width:0;
         overflow:hidden;
-        clip:rect(0,0,0,0);
-        white-space:nowrap;
     }
 
-    .admin-login-link{
-        width:38px;
-        min-height:38px;
-        padding:0;
-        gap:0;
+    .brand-text h1{
+        font-size:1.08rem;
     }
 
+    .brand-text span{
+        font-size:.72rem;
+    }
+
+    .nav-actions{
+        margin-left:auto;
+        flex-shrink:0;
+    }
+
+    #menu-toggle{
+        display:flex;
+        justify-content:center;
+        align-items:center;
+        flex-shrink:0;
+    }
+
+    nav#navbar{
+        position:fixed;
+        top:var(--chrome-total-height);
+        right:-100%;
+        width:280px;
+        height:calc(100dvh - var(--chrome-total-height));
+        background:white;
+        transition:.35s;
+        box-shadow:-10px 0 30px rgba(0,0,0,.15);
+        padding-top:30px;
+    }
+
+    header#header.scrolled nav#navbar{
+        top:var(--chrome-total-scrolled-height);
+        height:calc(100dvh - var(--chrome-total-scrolled-height));
+    }
+
+    nav#navbar.active{
+        right:0;
+    }
+
+    #navbar ul{
+        flex-direction:column;
+        gap:26px;
+    }
+
+}
+
+@media (max-width:860px){
+
+    .brand-text span{
+        display:none;
+    }
+
+    .student-session-badge{
+        padding:0 8px;
+        min-height:36px;
+    }
+
+    .student-session-badge small{
+        max-width:80px;
+    }
+
+    .student-logout span,
+    .student-login-link span,
     .admin-login-link span{
         position:absolute;
         width:1px;
@@ -510,6 +659,25 @@ nav a.active::after{
         border:0;
     }
 
+    .student-login-link,
+    .admin-login-link{
+        width:36px;
+        height:36px;
+        min-height:36px;
+        padding:0;
+        gap:0;
+        border-radius:50%;
+    }
+
+    .nav-actions .student-logout{
+        width:36px;
+        height:36px;
+        min-height:36px;
+        padding:0;
+        justify-content:center;
+        border-radius:50%;
+    }
+
 }
 
 /* ===========================
@@ -519,6 +687,24 @@ nav a.active::after{
 #menu-toggle{
 
     display:none;
+
+    width:40px;
+    height:40px;
+    border:none;
+    border-radius:50%;
+    background:#eef2f8;
+    color:var(--primary);
+    cursor:pointer;
+    transition:.3s;
+
+}
+
+#menu-toggle:hover,
+#menu-toggle:focus-visible{
+
+    background:var(--primary);
+    color:var(--white);
+    outline:none;
 
 }
 

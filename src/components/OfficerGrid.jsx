@@ -38,8 +38,9 @@ export default function OfficerGrid({ showBio = false }) {
         <article className="officer-card" key={officer.id}>
           <img
             src={normalizeImagePath(officer.image_path)}
-            alt={`${officer.full_name} - ${officer.position}`}
-            loading="lazy"
+            alt={`${officer.full_name || 'SSLG Officer'} - ${officer.position || 'Officer'}`}
+            loading="eager"
+            decoding="async"
             onError={(e) => {
               e.currentTarget.onerror = null;
               e.currentTarget.src = '/assets/logos/sslg-logo.png';

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { useTheme } from '../context/ThemeContext';
 import { useAuth } from '../context/AuthContext';
@@ -20,8 +20,13 @@ export default function Header() {
   const { studentProfile, adminProfile, openAccessGate, logout } = useAuth();
 
   const [scrolled, setScrolled] = useState(false);
-  const [menuOpen, setMenuOpen] = useState(false);
+  const [openMenuPath, setOpenMenuPath] = useState(null);
   const [signingOut, setSigningOut] = useState(false);
+
+  const navRef = useRef(null);
+  const menuToggleRef = useRef(null);
+
+  const menuOpen = openMenuPath === pathname;
 
   useEffect(() => {
     const onScroll = () => {
@@ -32,7 +37,36 @@ export default function Header() {
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  const closeMenu = () => setMenuOpen(false);
+  useEffect(() => {
+    if (!menuOpen) return undefined;
+
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape') {
+        setOpenMenuPath(null);
+        menuToggleRef.current?.focus({ preventScroll: true });
+      }
+    };
+
+    const handlePointerDown = (event) => {
+      const target = event.target;
+      if (
+        navRef.current?.contains(target) ||
+        menuToggleRef.current?.contains(target)
+      ) {
+        return;
+      }
+      setOpenMenuPath(null);
+    };
+
+    document.addEventListener('keydown', handleKeyDown);
+    document.addEventListener('pointerdown', handlePointerDown);
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown);
+      document.removeEventListener('pointerdown', handlePointerDown);
+    };
+  }, [menuOpen]);
+
+  const closeMenu = () => setOpenMenuPath(null);
 
   const handleStudentLogout = async () => {
     if (!window.confirm('Are you sure you want to sign out?')) return;
@@ -62,15 +96,29 @@ export default function Header() {
 
       <header id="header" className={scrolled ? 'scrolled' : undefined}>
         <Link to="/" className="brand" onClick={closeMenu}>
-          <img src="/assets/logos/inhs-logo.png" alt="INHS Logo" />
-          <img src="/assets/logos/sslg-logo.png" alt="SSLG Logo" />
+          <img
+            src="/assets/logos/inhs-logo.png"
+            alt="INHS Logo"
+            width={48}
+            height={48}
+            loading="eager"
+            decoding="sync"
+          />
+          <img
+            src="/assets/logos/sslg-logo.png"
+            alt="SSLG Logo"
+            width={48}
+            height={48}
+            loading="eager"
+            decoding="sync"
+          />
           <div className="brand-text">
             <h1>{isHome ? 'SSLG StudentSphere' : 'INHS SSLG'}</h1>
             <span>Official Student Government</span>
           </div>
         </Link>
 
-        <nav id="navbar" className={menuOpen ? 'active' : undefined}>
+        <nav ref={navRef} id="navbar" className={menuOpen ? 'active' : undefined}>
           <ul onClick={closeMenu}>
             <li>
               <NavLink to="/" end className={({ isActive }) => (isActive ? 'active' : undefined)}>
@@ -181,13 +229,21 @@ export default function Header() {
         </div>
 
         <button
+          ref={menuToggleRef}
           className="menu-toggle"
           id="menu-toggle"
           type="button"
-          aria-label="Open menu"
-          onClick={() => setMenuOpen((prev) => !prev)}
+          aria-label={menuOpen ? 'Close menu' : 'Open menu'}
+          aria-expanded={menuOpen}
+          aria-controls="navbar"
+          onClick={() =>
+            setOpenMenuPath((prev) => (prev === pathname ? null : pathname))
+          }
         >
-          <i className="fa-solid fa-bars"></i>
+          <i
+            className={menuOpen ? 'fa-solid fa-xmark' : 'fa-solid fa-bars'}
+            aria-hidden="true"
+          ></i>
         </button>
       </header>
     </>

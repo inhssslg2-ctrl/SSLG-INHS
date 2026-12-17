@@ -16,31 +16,49 @@ body.dark {
     color: #e5e7eb;
 }
 
-#dialogDescription{
-    color: grey;
+body.dark #dialogDescription {
+    color: #cbd5e1;
 }
-body.dark header {
+
+body.dark header#header {
     background: var(--chrome-header-background);
     border-bottom-color: var(--chrome-header-border);
     box-shadow: var(--chrome-header-shadow);
 }
 
-body.dark header.scrolled {
+body.dark header#header.scrolled {
     box-shadow: var(--chrome-header-shadow-scrolled);
 }
 
 body.dark .brand,
-body.dark nav a {
+body.dark #navbar a {
     color: #e5e7eb;
+}
+
+body.dark .brand-text h1 {
+    color: #93c5fd;
+}
+
+body.dark #navbar a:hover,
+body.dark #navbar a.active {
+    color: #93c5fd;
 }
 
 body.dark .brand-text span {
     color: #94a3b8;
 }
 
-body.dark .nav-actions button {
+body.dark .nav-actions button:not(.student-logout):not(.student-login-link),
+body.dark #menu-toggle {
     background: #263449;
     color: #fbbf24;
+}
+
+body.dark .nav-actions button:not(.student-logout):not(.student-login-link):hover,
+body.dark #menu-toggle:hover,
+body.dark #menu-toggle:focus-visible {
+    background: #2563b9;
+    color: #ffffff;
 }
 
 body.dark .admin-login-link,
@@ -74,8 +92,11 @@ body.dark .student-dashboard-link {
     color: #bfdbfe;
 }
 
-body.dark nav {
-    background: #0f172a;
+@media (max-width: 1200px) {
+    body.dark #navbar {
+        background: #0f172a;
+        box-shadow: -10px 0 30px rgba(0, 0, 0, .35);
+    }
 }
 
 body.dark .about,
@@ -123,14 +144,27 @@ body.dark .section-tag {
     color: #bfdbfe;
 }
 
-body.dark .section-header h2 {
+body.dark .section-header h2,
+body.dark .stat-card h2,
+body.dark .about-content h2,
+body.dark .mvv-card h3,
+body.dark .project-content h3,
+body.dark .officer-card h3,
+body.dark .officers-page .officer-card h3,
+body.dark .feedback-intro h3 {
     color: #93c5fd;
 }
 
-body.dark .president-content {
+body.dark .project-link {
+    color: #93c5fd;
+}
+
+body.dark .project-link:hover {
+    color: #fbbf24;
+}
+
+body.dark .officer-card img {
     background: #1f2937;
-    border-color: rgba(148, 163, 184, .18);
-    border-top-color: #2563b9;
 }
 
 body.dark .president-content .section-tag {
@@ -176,21 +210,29 @@ body.dark .contact {
     background: linear-gradient(135deg, #12356b, #0f274d);
 }
 
+body.dark .contact .section-header h2 {
+    color: #ffffff;
+}
+
 body.dark .contact-card {
     background: rgba(15, 23, 42, .55);
     border-color: rgba(148, 163, 184, .22);
 }
 
-body.dark .contact-card a {
-    color: #d97706 !important; 
+body.dark .contact-card a,
+body.dark .developer-credit a,
+body.dark footer a {
+    color: #ffc107 !important;
     font-weight: 700;
-    text-decoration: underline;
-    text-underline-offset: 3px;
+    text-decoration: none !important;
     transition: color 0.2s ease;
 }
 
-body.dark .contact-card a:hover {
-    color: #b45309 !important;
+body.dark .contact-card a:hover,
+body.dark .developer-credit a:hover,
+body.dark footer a:hover {
+    color: #fde68a !important;
+    text-decoration: underline !important;
 }
 
 body.dark .feedback {
@@ -238,6 +280,27 @@ body.dark.admin-page {
         #111827;
 }
 
+body.dark.admin-page a {
+    color: #93c5fd;
+}
+
+body.dark.admin-page a:hover {
+    color: #fde68a;
+}
+
+body.dark .admin-header a,
+body.dark .admin-header a:hover {
+    color: #ffffff;
+}
+
+body.dark .admin-message {
+    color: #86efac;
+}
+
+body.dark .admin-message.is-error {
+    color: #fca5a5;
+}
+
 body.dark .admin-grid {
     display: flex !important;
     flex-direction: column !important;
@@ -258,9 +321,43 @@ body.dark .admin-panel {
     border-color: rgba(148, 163, 184, .22);
 }
 
+body.dark .admin-login-card h1,
+body.dark .admin-shell h2,
+body.dark .admin-panel-header-row h2,
+body.dark .admin-feedback-summary h3 {
+    color: #93c5fd;
+}
+
 body.dark .admin-panel,
-body.dark .admin-section {
+body.dark .admin-section,
+body.dark .admin-student-actions {
     border-color: #374151;
+}
+
+body.dark .admin-theme-toggle {
+    border-color: rgba(147, 197, 253, .28);
+    background: #263449;
+    color: #fbbf24;
+}
+
+body.dark .admin-theme-toggle:hover,
+body.dark .admin-theme-toggle:focus-visible {
+    background: #2563b9;
+    color: #ffffff;
+}
+
+body.dark .admin-tab {
+    background: #111827;
+    border-color: #374151;
+    color: #cbd5e1;
+}
+
+body.dark .admin-tab.is-active,
+body.dark .admin-tab:hover,
+body.dark .admin-tab:focus-visible {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #ffffff;
 }
 
 body.dark .admin-feedback-summary,
@@ -274,6 +371,13 @@ body.dark .admin-feedback-quota-card.is-depleted {
     background: #451a1a;
 }
 
+body.dark .admin-welcome,
+body.dark .admin-login-card .admin-subtitle,
+body.dark .admin-empty,
+body.dark #studentSelectionSummary,
+body.dark .admin-student-meta span,
+body.dark .admin-student-meta small,
+body.dark .admin-record-list li,
 body.dark .admin-feedback-summary p,
 body.dark .admin-feedback-student span {
     color: #cbd5e1;
@@ -298,8 +402,20 @@ body.dark .admin-feedback-quota-card.is-depleted .admin-feedback-count strong {
     color: #fecaca;
 }
 
+body.dark .admin-form label,
+body.dark .admin-student-toolbar label,
+body.dark .admin-select-all,
+body.dark .admin-panel-subtitle,
+body.dark .admin-student-meta strong,
+body.dark .admin-record-list strong {
+    color: #f8fafc;
+}
+
 body.dark .admin-form input,
 body.dark .admin-form textarea,
+body.dark .admin-form select,
+body.dark .admin-student-toolbar select,
+body.dark .admin-student-toolbar input,
 body.dark .admin-record-list button {
     border-color: #475569;
     background: #111827;
@@ -308,6 +424,11 @@ body.dark .admin-record-list button {
 
 body.dark .admin-record-list li {
     border-top-color: #374151;
+}
+
+body.dark .admin-record-list li.admin-student-item {
+    background: #111827;
+    border-color: #374151;
 }
 
 body.dark .admin-error {
@@ -332,12 +453,6 @@ body.dark .footer-social a {
     background: #1e293b;
 }
 
-@media (max-width: 768px) {
-    body.dark nav {
-        box-shadow: -10px 0 30px rgba(0, 0, 0, .35);
-    }
-}
-
 body.dark .stat-card:hover,
 body.dark .project-card:hover,
 body.dark .about-features > div:hover,
@@ -348,18 +463,91 @@ body.dark .mvv-card:hover {
     box-shadow: 0 12px 24px rgba(0, 0, 0, 0.45);
 }
 
-body.dark .contact-card a,
-body.dark .developer-credit a,
-body.dark footer a {
-    color: #ffc107 !important; 
-    text-decoration: none !important;
+/* =====================================================
+   ACCESS GATE - DARK THEME OVERRIDES
+===================================================== */
+
+body.dark .entry-dialog,
+body.dark .choice-panel {
+    background: #1f2937;
+    border-color: rgba(148, 163, 184, .22);
 }
 
-body.dark .contact-card a:hover,
-body.dark .developer-credit a:hover,
-body.dark footer a:hover {
-    color: #004AAD !important; 
-    text-decoration: none !important;
+body.dark .choice-card {
+    background: #111827;
+    border-color: #374151;
+    color: #f8fafc;
+}
+
+body.dark .choice-card:hover,
+body.dark .choice-card:focus-visible,
+body.dark .choice-card.admin:hover,
+body.dark .choice-card.admin:focus-visible {
+    background: #172238;
+    border-color: #60a5fa;
+}
+
+body.dark .choice-card.student:hover,
+body.dark .choice-card.student:focus-visible {
+    background: #1e293b;
+    border-color: var(--secondary);
+}
+
+body.dark .choice-copy strong,
+body.dark .choice-kicker,
+body.dark .choice-heading h1 span {
+    color: #93c5fd;
+}
+
+body.dark .login-back,
+body.dark .login-back i,
+body.dark .register-link,
+body.dark .register-link i,
+body.dark .form-switch,
+body.dark .form-switch i {
+    color: #93c5fd;
+}
+
+body.dark .login-back:hover,
+body.dark .register-link:hover,
+body.dark .form-switch:hover {
+    color: #bfdbfe;
+}
+
+body.dark .login-view h2,
+body.dark .register-view h2,
+body.dark .login-form label {
+    color: #f8fafc;
+}
+
+body.dark .login-view > p,
+body.dark .register-view > p {
+    color: #cbd5e1;
+}
+
+body.dark .login-form input,
+body.dark .login-form select {
+    background: #111827;
+    border-color: #475569;
+    color: #f8fafc;
+}
+
+body.dark .login-status {
+    color: #93c5fd;
+}
+
+body.dark .login-status.is-error {
+    color: #fcd34d;
+}
+
+body.dark .login-status.is-success {
+    color: #6ee7b7;
+}
+
+body.dark .guest-toast {
+    background: #1f2937;
+    border-color: rgba(148, 163, 184, .25);
+    color: #f8fafc;
 }
 
 /* =====================================================
@@ -387,7 +575,7 @@ body.dark .dashboard-title {
 body.dark .dashboard-heading h1 span,
 body.dark .dashboard-heading h2 span,
 body.dark .dashboard-title span {
-    color: #004AAD !important;
+    color: #93c5fd !important;
 }
 
 body.dark .dashboard-heading p:last-child,
@@ -450,4 +638,4 @@ body.dark .dashboard-button {
 body.dark .dashboard-button:hover,
 body.dark .dashboard-button:focus-visible {
     background: #e0a800 !important;
-}       
+}

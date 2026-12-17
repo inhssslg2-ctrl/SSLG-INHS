@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { GRADE_LEVELS, INHS_PROGRAMS } from '../data/seedData';
@@ -7,12 +7,23 @@ export default function AccessGate() {
   const {
     gateOpen,
     gateView,
+    gateDismissible,
     setGateView,
     dismissGate,
     toast,
     loginStudent,
     registerStudent,
   } = useAuth();
+
+  const dialogRef = useRef(null);
+  const guestButtonRef = useRef(null);
+  const studentButtonRef = useRef(null);
+  const loginStudentIdRef = useRef(null);
+  const loginPasswordRef = useRef(null);
+  const registerNameRef = useRef(null);
+  const registerFormRef = useRef(null);
+  const previousActiveElementRef = useRef(null);
+  const wasOpenRef = useRef(false);
 
   // Login form state
   const [loginStudentId, setLoginStudentId] = useState('');
@@ -31,11 +42,136 @@ export default function AccessGate() {
   const [regBusy, setRegBusy] = useState(false);
   const [regStatus, setRegStatus] = useState({ message: '', type: '' });
 
-  const switchView = (nextView, nextLoginMessage = null) => {
+  const focusViewElement = (view, hasPrefilledId = false) => {
+    window.requestAnimationFrame(() => {
+      if (view === 'login') {
+        const target = hasPrefilledId
+          ? loginPasswordRef.current
+          : loginStudentIdRef.current;
+        target?.focus({ preventScroll: true });
+      } else if (view === 'register') {
+        if (registerFormRef.current) {
+          registerFormRef.current.scrollTop = 0;
+        }
+        registerNameRef.current?.focus({ preventScroll: true });
+      } else {
+        (studentButtonRef.current || guestButtonRef.current || dialogRef.current)?.focus({
+          preventScroll: true,
+        });
+      }
+    });
+  };
+
+  const switchView = (nextView, nextLoginMessage = null, hasPrefilledId = false) => {
     setLoginStatus(nextLoginMessage || { message: '', type: '' });
     setRegStatus({ message: '', type: '' });
     setGateView(nextView);
+    focusViewElement(nextView, hasPrefilledId);
   };
+
+  // Manage initial focus on open and focus restoration on close
+  useEffect(() => {
+    if (gateOpen && !wasOpenRef.current) {
+      wasOpenRef.current = true;
+      previousActiveElementRef.current =
+        document.activeElement instanceof HTMLElement &&
+        document.activeElement !== document.body
+          ? document.activeElement
+          : null;
+
+      const rafId = window.requestAnimationFrame(() => {
+        if (gateView === 'login') {
+          loginStudentIdRef.current?.focus({ preventScroll: true });
+        } else if (gateView === 'register') {
+          if (registerFormRef.current) {
+            registerFormRef.current.scrollTop = 0;
+          }
+          registerNameRef.current?.focus({ preventScroll: true });
+        } else {
+          (guestButtonRef.current || dialogRef.current)?.focus({
+            preventScroll: true,
+          });
+        }
+      });
+
+      return () => window.cancelAnimationFrame(rafId);
+    }
+
+    if (!gateOpen && wasOpenRef.current) {
+      wasOpenRef.current = false;
+      const prevEl = previousActiveElementRef.current;
+      previousActiveElementRef.current = null;
+
+      const timerId = window.setTimeout(() => {
+        if (prevEl && document.contains(prevEl)) {
+          prevEl.focus({ preventScroll: true });
+        } else {
+          document.querySelector('.hero')?.focus({ preventScroll: true });
+        }
+      }, 350);
+
+      return () => window.clearTimeout(timerId);
+    }
+
+    return undefined;
+  }, [gateOpen, gateView]);
+
+  // Tab / Shift+Tab focus trap and Escape key handling while gate is open
+  useEffect(() => {
+    if (!gateOpen) return undefined;
+
+    const handleKeyDown = (event) => {
+      const dialogEl = dialogRef.current;
+      if (!dialogEl) return;
+
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        if (gateDismissible) {
+          dismissGate('', '');
+        } else {
+          dialogEl.focus({ preventScroll: true });
+        }
+        return;
+      }
+
+      if (event.key !== 'Tab') return;
+
+      const focusableElements = [
+        ...dialogEl.querySelectorAll(
+          'button, input, select, textarea, a[href], [tabindex]:not([tabindex="-1"])'
+        ),
+      ].filter(
+        (el) => !el.disabled && !el.hidden && el.getClientRects().length > 0
+      );
+
+      if (!focusableElements.length) {
+        event.preventDefault();
+        dialogEl.focus({ preventScroll: true });
+        return;
+      }
+
+      const firstElement = focusableElements[0];
+      const lastElement = focusableElements[focusableElements.length - 1];
+      const activeEl = document.activeElement;
+
+      if (!dialogEl.contains(activeEl)) {
+        event.preventDefault();
+        (event.shiftKey ? lastElement : firstElement).focus();
+        return;
+      }
+
+      if (event.shiftKey && activeEl === firstElement) {
+        event.preventDefault();
+        lastElement.focus();
+      } else if (!event.shiftKey && activeEl === lastElement) {
+        event.preventDefault();
+        firstElement.focus();
+      }
+    };
+
+    document.addEventListener('keydown', handleKeyDown);
+    return () => document.removeEventListener('keydown', handleKeyDown);
+  }, [gateOpen, gateDismissible, dismissGate]);
 
   const allowedProgramType = regProgram === 'SHS' ? 'shs' : regProgram ? 'jhs' : '';
 
@@ -108,10 +244,14 @@ export default function AccessGate() {
       setRegPassword('');
       setRegConfirmPassword('');
       setLoginStudentId(createdId);
-      switchView('login', {
-        message: 'Registration successful. You can now sign in.',
-        type: 'success',
-      });
+      switchView(
+        'login',
+        {
+          message: 'Registration successful. You can now sign in.',
+          type: 'success',
+        },
+        Boolean(createdId)
+      );
     } catch (err) {
       setRegStatus({
         message: err?.message || 'Could not complete registration.',
@@ -129,8 +269,19 @@ export default function AccessGate() {
         id="entryGate"
         aria-label="Website access choice"
         aria-hidden={!gateOpen}
+        inert={!gateOpen}
+        onClick={(e) => {
+          if (e.target === e.currentTarget) {
+            if (gateDismissible) {
+              dismissGate('', '');
+            } else {
+              dialogRef.current?.focus({ preventScroll: true });
+            }
+          }
+        }}
       >
         <div
+          ref={dialogRef}
           className={`entry-dialog${gateView === 'register' ? ' is-registering' : ''}`}
           role="dialog"
           aria-modal="true"
@@ -140,6 +291,13 @@ export default function AccessGate() {
               : gateView === 'register'
               ? 'registerTitle'
               : 'dialogTitle'
+          }
+          aria-describedby={
+            gateView === 'login'
+              ? 'loginDescription'
+              : gateView === 'register'
+              ? 'registerDescription'
+              : 'dialogDescription'
           }
           tabIndex={-1}
         >
@@ -151,11 +309,24 @@ export default function AccessGate() {
                 <img
                   src="/assets/logos/inhs-logo.png"
                   alt="Iloilo National High School seal"
+                  width={79}
+                  height={79}
+                  loading="eager"
+                  decoding="sync"
+                  fetchPriority="high"
                 />
                 <span className="lockup-plus" aria-hidden="true">
                   +
                 </span>
-                <img src="/assets/logos/sslg-logo.png" alt="INHS SSLG logo" />
+                <img
+                  src="/assets/logos/sslg-logo.png"
+                  alt="INHS SSLG logo"
+                  width={79}
+                  height={79}
+                  loading="eager"
+                  decoding="sync"
+                  fetchPriority="high"
+                />
               </div>
 
               <h2>
@@ -196,6 +367,7 @@ export default function AccessGate() {
 
                 <div className="choice-stack" aria-label="Access options">
                   <button
+                    ref={guestButtonRef}
                     className="choice-card guest"
                     type="button"
                     onClick={() => dismissGate()}
@@ -213,6 +385,7 @@ export default function AccessGate() {
                   </button>
 
                   <button
+                    ref={studentButtonRef}
                     className="choice-card student"
                     type="button"
                     onClick={() => switchView('login')}
@@ -280,6 +453,7 @@ export default function AccessGate() {
                   <label htmlFor="studentId">
                     Student ID
                     <input
+                      ref={loginStudentIdRef}
                       id="studentId"
                       name="studentId"
                       type="text"
@@ -295,6 +469,7 @@ export default function AccessGate() {
                   <label htmlFor="studentPassword">
                     Password
                     <input
+                      ref={loginPasswordRef}
                       id="studentPassword"
                       name="password"
                       type="password"
@@ -349,6 +524,7 @@ export default function AccessGate() {
                 </p>
 
                 <form
+                  ref={registerFormRef}
                   className="login-form"
                   aria-busy={regBusy ? 'true' : undefined}
                   onSubmit={handleRegisterSubmit}
@@ -356,6 +532,7 @@ export default function AccessGate() {
                   <label htmlFor="registerName">
                     Full name
                     <input
+                      ref={registerNameRef}
                       id="registerName"
                       name="name"
                       type="text"
@@ -492,7 +669,7 @@ export default function AccessGate() {
                 <button
                   className="form-switch"
                   type="button"
-                  onClick={() => setGateView('login')}
+                  onClick={() => switchView('login')}
                 >
                   <i className="fa-solid fa-right-to-bracket" aria-hidden="true"></i>
                   <span>Already registered? Login instead</span>

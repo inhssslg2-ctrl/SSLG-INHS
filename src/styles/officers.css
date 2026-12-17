@@ -20,6 +20,8 @@
 
 .officers-page .section-header h2 {
     display: block;
+    font-size: clamp(1.5rem, 5.5vw, 2.6rem);
+    overflow-wrap: anywhere;
 }
 
 .officers-page .officer-grid {

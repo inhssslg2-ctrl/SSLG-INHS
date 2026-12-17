@@ -103,7 +103,9 @@ body.admin-page {
     font-weight: 600;
 }
 
-.admin-form input {
+.admin-form input,
+.admin-form textarea,
+.admin-form select {
     width: 100%;
     padding: 13px 15px;
     border: 1px solid #d8e0ed;
@@ -111,9 +113,12 @@ body.admin-page {
     outline: none;
     background: #fff;
     color: var(--dark);
+    font-family: inherit;
 }
 
-.admin-form input:focus {
+.admin-form input:focus,
+.admin-form textarea:focus,
+.admin-form select:focus {
     border-color: var(--primary);
     box-shadow: 0 0 0 3px rgba(0, 74, 173, .12);
 }
@@ -565,7 +570,8 @@ body.admin-page {
 }
 
 .admin-form textarea,
-.admin-form input {
+.admin-form input,
+.admin-form select {
     font-family: inherit;
 }
 
@@ -732,6 +738,36 @@ body.admin-page {
 
     .admin-feedback-limit {
         align-self: flex-start;
+    }
+
+    .admin-panel-header-row {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .admin-student-toolbar {
+        grid-template-columns: 1fr;
+    }
+
+    .admin-student-actions {
+        flex-wrap: wrap;
+    }
+
+    .admin-record-list li {
+        grid-template-columns: minmax(0, 1fr) auto;
+    }
+
+    .admin-record-list li strong {
+        grid-column: 1 / -1;
+    }
+
+    .admin-record-list li.admin-student-item {
+        grid-template-columns: auto minmax(0, 1fr);
+    }
+
+    .admin-record-list li.admin-student-item .admin-student-actions-inline {
+        grid-column: 1 / -1;
+        justify-content: flex-start;
     }
 }
 

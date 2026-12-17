@@ -24,6 +24,11 @@
     margin: 0 auto 48px;
 }
 
+.announcements-page .section-header h2 {
+    font-size: clamp(1.45rem, 5.5vw, 2.6rem);
+    overflow-wrap: anywhere;
+}
+
 /* Feed Section */
 .announcements-page .feed-section {
     max-width: 960px;

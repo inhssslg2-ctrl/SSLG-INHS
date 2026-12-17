@@ -155,10 +155,10 @@ p{
 }
 
 /* =====================================================
-   SECTION
+   HOME & FEEDBACK SECTIONS
 ===================================================== */
 
-section{
+:is(.president-message, .president, .statistics, .projects, .about, .mission-values, .officers-preview, .gallery-preview, .contact, .feedback){
 
     padding:90px 8%;
 
