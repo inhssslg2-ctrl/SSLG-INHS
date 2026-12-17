@@ -803,6 +803,38 @@ body.admin-page {
     }
 }
 
+@media (max-width: 520px) {
+    body.admin-page {
+        padding: 12px;
+    }
+
+    .admin-login-card {
+        margin: 3vh auto 0;
+        padding: 24px 18px;
+    }
+
+    .admin-content {
+        padding: 16px 12px;
+    }
+
+    .admin-panel {
+        padding: 16px 14px;
+    }
+
+    .admin-tabs {
+        justify-content: flex-start;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        padding-bottom: 8px;
+    }
+
+    .admin-form-actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+}
+
 /* =====================================================
    AUTH EMAIL ACTION HANDLER (/auth/action)
 ===================================================== */

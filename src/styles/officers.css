@@ -4,7 +4,7 @@
 ===================================================== */
 
 .officers-page {
-    min-height: calc(100vh - var(--chrome-total-height));
+    min-height: calc(100dvh - var(--chrome-total-height));
     padding: var(--page-pad-y) var(--page-pad-x) 96px;
     background: var(--surface-page-bg);
 }
@@ -25,7 +25,7 @@
 
 .officers-page .officer-card {
     flex: 0 1 340px;
-    width: 340px;
+    width: 100%;
     max-width: 340px;
     justify-self: center;
     border: 1px solid var(--border-subtle);
@@ -57,6 +57,7 @@
     font-size: .92rem;
     line-height: 1.7;
     text-align: left;
+    overflow-wrap: anywhere;
 }
 
 @media (max-width: 768px) {

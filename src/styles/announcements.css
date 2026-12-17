@@ -10,7 +10,7 @@
 }
 
 .announcements-page {
-    min-height: calc(100vh - var(--chrome-total-height));
+    min-height: calc(100dvh - var(--chrome-total-height));
     width: 100%;
     padding: var(--page-pad-y) var(--page-pad-x) 96px;
     background: var(--surface-page-bg);
@@ -139,12 +139,14 @@
     color: var(--heading-color);
     font-family: 'Montserrat', sans-serif;
     margin-bottom: 10px;
+    overflow-wrap: anywhere;
 }
 
 .announcement-item p {
     font-size: 1rem;
     color: var(--text-body);
     line-height: 1.75;
+    overflow-wrap: anywhere;
 }
 
 .announcement-empty {
@@ -177,5 +179,24 @@
 
     .announcements-page .announcement-item {
         padding: 22px;
+    }
+
+    .meta-row {
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+}
+
+@media (max-width: 480px) {
+    .announcements-page {
+        padding: 32px 16px 56px;
+    }
+
+    .announcements-page .announcement-item {
+        padding: 18px 16px;
+    }
+
+    .announcement-item h3 {
+        font-size: 1.15rem;
     }
 }

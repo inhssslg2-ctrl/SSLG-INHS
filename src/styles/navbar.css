@@ -23,6 +23,23 @@
     z-index: 2000;
 }
 
+body.nav-drawer-open {
+    overflow: hidden;
+}
+
+.nav-backdrop {
+    position: fixed;
+    inset: var(--chrome-total-height) 0 0 0;
+    background: rgba(2, 12, 32, 0.52);
+    -webkit-backdrop-filter: blur(3px);
+    backdrop-filter: blur(3px);
+    z-index: 1350;
+}
+
+.nav-backdrop.is-scrolled {
+    top: var(--chrome-total-scrolled-height);
+}
+
 .announcement-inner {
     display: flex;
     align-items: center;
@@ -524,12 +541,15 @@ header#header.scrolled {
         position: fixed;
         top: var(--chrome-total-height);
         right: -100%;
-        width: 280px;
+        width: min(300px, 84vw);
         height: calc(100dvh - var(--chrome-total-height));
         background: #ffffff;
         transition: right 0.3s ease;
-        box-shadow: -10px 0 30px rgba(0, 0, 0, 0.15);
-        padding: 28px 20px;
+        box-shadow: -10px 0 30px rgba(0, 0, 0, 0.16);
+        padding: 24px 18px calc(24px + env(safe-area-inset-bottom, 0px));
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        z-index: 1450;
     }
 
     header#header.scrolled nav#navbar {
@@ -544,12 +564,22 @@ header#header.scrolled {
     #navbar ul {
         flex-direction: column;
         align-items: stretch;
-        gap: 10px;
+        gap: 8px;
     }
 
     #navbar a {
-        justify-content: center;
+        min-height: 44px;
+        justify-content: flex-start;
         padding: 11px 16px;
+        border-radius: 12px;
+    }
+
+    #navbar a.active {
+        background: rgba(0, 74, 173, 0.08);
+    }
+
+    #navbar a::after {
+        display: none;
     }
 }
 
@@ -576,10 +606,12 @@ header#header.scrolled {
     }
 
     .nav-pill-primary,
-    .nav-pill-secondary {
-        width: 36px;
-        height: 36px;
-        min-height: 36px;
+    .nav-pill-secondary,
+    #themeToggle,
+    #menu-toggle {
+        width: 40px;
+        height: 40px;
+        min-height: 40px;
         padding: 0;
         gap: 0;
     }
@@ -612,5 +644,30 @@ header#header.scrolled {
         width: 28px;
         height: 28px;
         font-size: 0.68rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .account-dropdown {
+        position: fixed;
+        top: calc(var(--chrome-total-height) + 6px);
+        right: 12px;
+        left: auto;
+        width: min(260px, calc(100vw - 24px));
+    }
+
+    header#header.scrolled .account-dropdown {
+        top: calc(var(--chrome-total-scrolled-height) + 6px);
+    }
+}
+
+@media (max-width: 420px) {
+    .nav-pill-primary,
+    .nav-pill-secondary,
+    #themeToggle,
+    #menu-toggle {
+        width: 36px;
+        height: 36px;
+        min-height: 36px;
     }
 }

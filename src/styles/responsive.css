@@ -8,49 +8,6 @@
    Tablets & Compact Viewports
 =========================== */
 
-@media (max-width:1200px){
-
-    #menu-toggle{
-        display:flex;
-        justify-content:center;
-        align-items:center;
-        flex-shrink:0;
-        cursor:pointer;
-    }
-
-    nav#navbar{
-        position:fixed;
-        top:var(--chrome-total-height);
-        right:-100%;
-        width:280px;
-        height:calc(100dvh - var(--chrome-total-height));
-        background:white;
-        transition:.35s;
-        box-shadow:-10px 0 30px rgba(0,0,0,.15);
-        padding-top:30px;
-        z-index:1400;
-    }
-
-    header#header.scrolled nav#navbar{
-        top:var(--chrome-total-scrolled-height);
-        height:calc(100dvh - var(--chrome-total-scrolled-height));
-    }
-
-    nav#navbar.active{
-        right:0;
-    }
-
-    #navbar ul{
-        flex-direction:column;
-        gap:26px;
-    }
-
-}
-
-/* ===========================
-   Large Tablets
-=========================== */
-
 @media (max-width:992px){
 
     :is(.president-message, .president, .statistics, .projects, .about, .mission-values, .officers-preview, .gallery-preview, .contact){
@@ -93,12 +50,6 @@
         gap:8px;
     }
 
-    #themeToggle,
-    #menu-toggle{
-        width:36px;
-        height:36px;
-    }
-
 }
 
 /* ===========================
@@ -117,8 +68,21 @@
         padding-top:var(--chrome-total-height);
     }
 
+    /* Prevent iOS Safari automatic viewport zoom on form inputs */
+    input:not([type="checkbox"]):not([type="radio"]),
+    select,
+    textarea,
+    .feedback-form input,
+    .feedback-form textarea,
+    .password-form input,
+    .admin-form input,
+    .admin-form select,
+    .admin-form textarea{
+        font-size:16px;
+    }
+
     :is(.president-message, .president, .statistics, .projects, .about, .mission-values, .officers-preview, .gallery-preview, .contact){
-        padding:70px 5%;
+        padding:60px 18px;
     }
 
     header#header{
@@ -236,6 +200,38 @@
         gap:8px;
     }
 
+    .hero-ctrl-btn{
+        width:36px;
+        height:36px;
+    }
+
+    .hero-progress-pill{
+        height:8px;
+    }
+
+    .contact-card{
+        padding:22px 18px;
+    }
+
+    .contact-item{
+        gap:12px;
+    }
+
+    .contact-item > div{
+        min-width:0;
+    }
+
+    .contact-item i{
+        width:44px;
+        height:44px;
+        font-size:1.05rem;
+    }
+
+    .contact-item p,
+    .contact-item a{
+        overflow-wrap:anywhere;
+    }
+
     .gallery-grid{
         grid-template-columns:1fr;
     }
@@ -280,8 +276,12 @@
 
 @media (max-width:480px){
 
+    :is(.president-message, .president, .statistics, .projects, .about, .mission-values, .officers-preview, .gallery-preview, .contact){
+        padding:52px 16px;
+    }
+
     .brand{
-        gap:5px;
+        gap:6px;
     }
 
     .brand img{
@@ -290,7 +290,11 @@
     }
 
     .brand-text h1{
-        font-size:.84rem;
+        font-size:.88rem;
+    }
+
+    .nav-actions{
+        gap:5px;
     }
 
     .hero-content{
@@ -351,6 +355,19 @@
 
     .about-features{
         grid-template-columns:1fr;
+    }
+
+}
+
+@media (max-width:360px){
+
+    .brand img{
+        width:26px;
+        height:26px;
+    }
+
+    .brand-text h1{
+        font-size:.82rem;
     }
 
 }

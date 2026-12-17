@@ -98,6 +98,13 @@ export default function Header() {
     };
   }, [menuOpen, accountOpen]);
 
+  useEffect(() => {
+    document.body.classList.toggle('nav-drawer-open', menuOpen);
+    return () => {
+      document.body.classList.remove('nav-drawer-open');
+    };
+  }, [menuOpen]);
+
   const closeMenu = () => setOpenMenuPath(null);
   const closeAccountMenu = () => setOpenAccountPath(null);
 
@@ -351,6 +358,14 @@ export default function Header() {
           </button>
         </div>
       </header>
+
+      {menuOpen && (
+        <div
+          className={`nav-backdrop${scrolled ? ' is-scrolled' : ''}`}
+          aria-hidden="true"
+          onClick={closeMenu}
+        ></div>
+      )}
     </>
   );
 }

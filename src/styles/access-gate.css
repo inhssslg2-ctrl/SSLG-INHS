@@ -868,9 +868,50 @@ body.access-session-pending .entry-gate-overlay {
 
     .guest-toast {
         right: 15px;
-        bottom: 15px;
+        bottom: calc(15px + env(safe-area-inset-bottom, 0px));
         left: 15px;
         max-width: none;
+    }
+
+    .entry-dialog.is-registering .brand-panel {
+        min-height: 0;
+        padding: 14px 18px;
+    }
+
+    .entry-dialog.is-registering .dual-lockup {
+        margin-top: 8px;
+    }
+
+    .entry-dialog.is-registering .dual-lockup img {
+        width: 42px;
+        height: 42px;
+        padding: 5px;
+        border-radius: 11px;
+    }
+
+    .entry-dialog.is-registering .brand-panel h2 {
+        margin: 10px 0 4px;
+        font-size: 1.2rem;
+        line-height: 1.12;
+    }
+
+    .entry-dialog.is-registering .brand-panel .mission {
+        font-size: .7rem;
+        line-height: 1.4;
+    }
+}
+
+@media (max-width: 768px) {
+    .login-form input,
+    .login-form select {
+        font-size: 16px;
+    }
+}
+
+@media (max-width: 380px) {
+    .email-domain-suffix {
+        padding: 0 7px;
+        font-size: .68rem;
     }
 }
 

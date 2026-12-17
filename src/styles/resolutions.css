@@ -4,7 +4,7 @@
 ===================================================== */
 
 .resolutions-page {
-    min-height: calc(100vh - var(--chrome-total-height));
+    min-height: calc(100dvh - var(--chrome-total-height));
     padding: var(--page-pad-y) var(--page-pad-x) 96px;
     background: var(--surface-page-bg);
 }
@@ -85,12 +85,14 @@
     color: var(--heading-color);
     font-size: 1.3rem;
     line-height: 1.35;
+    overflow-wrap: anywhere;
 }
 
 .resolution-card p {
     max-width: 780px;
     color: var(--text-body);
     line-height: 1.75;
+    overflow-wrap: anywhere;
 }
 
 .resolution-empty {
@@ -123,5 +125,19 @@
         align-items: flex-start;
         flex-direction: column;
         gap: 6px;
+    }
+}
+
+@media (max-width: 480px) {
+    .resolutions-page {
+        padding: 32px 16px 56px;
+    }
+
+    .resolution-card {
+        padding: 18px 16px;
+    }
+
+    .resolution-card h3 {
+        font-size: 1.15rem;
     }
 }

@@ -248,6 +248,8 @@ body.dark .site-footer {
     color: #cbd5e1;
     font-size: 0.87rem;
     line-height: 1.55;
+    min-width: 0;
+    overflow-wrap: anywhere;
 }
 
 .footer-contact-icon {
@@ -424,7 +426,12 @@ body.dark .site-footer {
     .footer-bottom {
         align-items: center;
         text-align: center;
-        padding: 22px 0 28px;
+        padding: 22px 0 calc(28px + env(safe-area-inset-bottom, 0px));
+    }
+
+    .footer-links a,
+    .footer-link-btn {
+        min-height: 36px;
     }
 
     .footer-devs {
