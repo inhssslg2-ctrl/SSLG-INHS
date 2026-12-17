@@ -13,6 +13,23 @@ const BANNER_MESSAGES = {
   '/student-dashboard': 'Student account dashboard & profile security',
 };
 
+const MOBILE_BANNER_MESSAGES = {
+  '/': 'INHS SSLG Official Portal',
+  '/officers': 'SSLG Officer Directory',
+  '/announcements': 'INHS SSLG Announcements',
+  '/resolutions': 'Official SSLG Resolutions',
+  '/feedback': 'Student Feedback Portal',
+  '/student-dashboard': 'Student Dashboard',
+};
+
+const NAV_ITEMS = [
+  { to: '/', label: 'Home', icon: 'fa-solid fa-house', end: true },
+  { to: '/officers', label: 'Officers', icon: 'fa-solid fa-users' },
+  { to: '/announcements', label: 'Announcements', icon: 'fa-solid fa-bullhorn' },
+  { to: '/resolutions', label: 'Resolutions', icon: 'fa-solid fa-file-signature' },
+  { to: '/feedback', label: 'Feedback', icon: 'fa-solid fa-comment-dots' },
+];
+
 function getStudentInitials(fullName) {
   const parts = String(fullName || '')
     .trim()
@@ -44,7 +61,7 @@ export default function Header() {
   const [openAccountPath, setOpenAccountPath] = useState(null);
   const [signingOut, setSigningOut] = useState(false);
 
-  const navRef = useRef(null);
+  const drawerRef = useRef(null);
   const menuToggleRef = useRef(null);
   const accountMenuRef = useRef(null);
   const accountTriggerRef = useRef(null);
@@ -80,7 +97,7 @@ export default function Header() {
       const target = event.target;
       if (
         menuOpen &&
-        !navRef.current?.contains(target) &&
+        !drawerRef.current?.contains(target) &&
         !menuToggleRef.current?.contains(target)
       ) {
         setOpenMenuPath(null);
@@ -111,6 +128,7 @@ export default function Header() {
   const handleStudentLogout = async () => {
     if (!window.confirm('Are you sure you want to sign out?')) return;
     setSigningOut(true);
+    closeMenu();
     closeAccountMenu();
     try {
       await logout();
@@ -125,6 +143,8 @@ export default function Header() {
   const bannerText =
     BANNER_MESSAGES[pathname] ||
     'Official INHS SSLG Portal — Stay updated with campus announcements & events.';
+  const mobileBannerText =
+    MOBILE_BANNER_MESSAGES[pathname] || 'INHS SSLG Official Portal';
 
   const isStudentDashboard = pathname === '/student-dashboard';
 
@@ -133,7 +153,12 @@ export default function Header() {
       <div className="announcement-bar">
         <div className="announcement-inner">
           <span className="announcement-pill">SY 2026–2027</span>
-          <span className="announcement-text">{bannerText}</span>
+          <span className="announcement-text announcement-text-desktop">
+            {bannerText}
+          </span>
+          <span className="announcement-text announcement-text-mobile">
+            {mobileBannerText}
+          </span>
           {pathname !== '/announcements' && (
             <Link to="/announcements" className="announcement-link">
               <span>Updates</span>
@@ -167,45 +192,19 @@ export default function Header() {
           </div>
         </Link>
 
-        <nav ref={navRef} id="navbar" className={menuOpen ? 'active' : undefined}>
-          <ul onClick={closeMenu}>
-            <li>
-              <NavLink to="/" end className={({ isActive }) => (isActive ? 'active' : undefined)}>
-                Home
-              </NavLink>
-            </li>
-            <li>
-              <NavLink
-                to="/officers"
-                className={({ isActive }) => (isActive ? 'active' : undefined)}
-              >
-                Officers
-              </NavLink>
-            </li>
-            <li>
-              <NavLink
-                to="/announcements"
-                className={({ isActive }) => (isActive ? 'active' : undefined)}
-              >
-                Announcements
-              </NavLink>
-            </li>
-            <li>
-              <NavLink
-                to="/resolutions"
-                className={({ isActive }) => (isActive ? 'active' : undefined)}
-              >
-                Resolutions
-              </NavLink>
-            </li>
-            <li>
-              <NavLink
-                to="/feedback"
-                className={({ isActive }) => (isActive ? 'active' : undefined)}
-              >
-                Feedback
-              </NavLink>
-            </li>
+        <nav id="navbar" aria-label="Primary navigation">
+          <ul>
+            {NAV_ITEMS.map((item) => (
+              <li key={item.to}>
+                <NavLink
+                  to={item.to}
+                  end={item.end}
+                  className={({ isActive }) => (isActive ? 'active' : undefined)}
+                >
+                  {item.label}
+                </NavLink>
+              </li>
+            ))}
           </ul>
         </nav>
 
@@ -346,7 +345,7 @@ export default function Header() {
             type="button"
             aria-label={menuOpen ? 'Close menu' : 'Open menu'}
             aria-expanded={menuOpen}
-            aria-controls="navbar"
+            aria-controls="mobileDrawer"
             onClick={() =>
               setOpenMenuPath((prev) => (prev === pathname ? null : pathname))
             }
@@ -366,6 +365,109 @@ export default function Header() {
           onClick={closeMenu}
         ></div>
       )}
+
+      <aside
+        ref={drawerRef}
+        id="mobileDrawer"
+        className={`mobile-drawer${menuOpen ? ' active' : ''}${
+          scrolled ? ' is-scrolled' : ''
+        }`}
+        aria-label="Mobile navigation"
+        aria-hidden={!menuOpen}
+        inert={!menuOpen}
+      >
+        <nav className="mobile-drawer-nav" aria-label="Mobile links">
+          <ul>
+            {NAV_ITEMS.map((item) => (
+              <li key={item.to}>
+                <NavLink
+                  to={item.to}
+                  end={item.end}
+                  className={({ isActive }) => (isActive ? 'active' : undefined)}
+                  onClick={closeMenu}
+                >
+                  <i className={item.icon} aria-hidden="true"></i>
+                  <span>{item.label}</span>
+                </NavLink>
+              </li>
+            ))}
+          </ul>
+        </nav>
+
+        <div className="mobile-drawer-account">
+          {studentProfile ? (
+            <>
+              <div className="mobile-drawer-profile">
+                <span className="account-avatar" aria-hidden="true">
+                  {getStudentInitials(studentProfile.full_name)}
+                </span>
+                <div className="mobile-drawer-profile-copy">
+                  <strong>{studentProfile.full_name}</strong>
+                  <span>
+                    {studentProfile.student_id}
+                    {studentProfile.grade_level
+                      ? ` · ${studentProfile.grade_level}`
+                      : ''}
+                  </span>
+                </div>
+              </div>
+
+              <Link
+                to="/student-dashboard"
+                className="mobile-drawer-btn-secondary"
+                onClick={closeMenu}
+              >
+                <i className="fa-solid fa-id-card" aria-hidden="true"></i>
+                <span>Student Dashboard</span>
+              </Link>
+
+              <button
+                type="button"
+                className="mobile-drawer-btn-danger"
+                disabled={signingOut}
+                onClick={handleStudentLogout}
+              >
+                <i className="fa-solid fa-right-from-bracket" aria-hidden="true"></i>
+                <span>{signingOut ? 'Signing out…' : 'Sign out'}</span>
+              </button>
+            </>
+          ) : adminProfile ? (
+            <Link
+              to="/admin/dashboard"
+              className="mobile-drawer-btn-primary"
+              onClick={closeMenu}
+            >
+              <i className="fa-solid fa-user-shield" aria-hidden="true"></i>
+              <span>Admin Panel</span>
+            </Link>
+          ) : (
+            <>
+              <button
+                type="button"
+                className="mobile-drawer-btn-primary"
+                onClick={() => {
+                  closeMenu();
+                  openAccessGate('login');
+                }}
+              >
+                <i className="fa-solid fa-user-graduate" aria-hidden="true"></i>
+                <span>Student Login</span>
+              </button>
+
+              <Link
+                to="/admin/login"
+                className="mobile-drawer-btn-secondary"
+                onClick={closeMenu}
+              >
+                <i className="fa-solid fa-user-shield" aria-hidden="true"></i>
+                <span>Admin Login</span>
+              </Link>
+            </>
+          )}
+        </div>
+
+        <p className="mobile-drawer-foot">INHS SSLG · SY 2026–2027</p>
+      </aside>
     </>
   );
 }

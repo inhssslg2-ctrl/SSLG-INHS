@@ -22,12 +22,33 @@
         font-size:clamp(2.2rem,5vw,3rem);
     }
 
-    .president-message{
-        gap:44px;
+    .president-container{
+        grid-template-columns:1fr;
+        justify-items:center;
+        gap:36px;
+    }
+
+    .president-image{
+        justify-self:center;
+        margin:14px auto 0;
     }
 
     .president-content{
-        padding:40px 26px;
+        align-items:center;
+        text-align:center;
+        padding:0;
+    }
+
+    .president-content h2{
+        text-align:center;
+    }
+
+    .president-body{
+        text-align:left;
+    }
+
+    .president-signature{
+        justify-content:center;
     }
 
     .contact-grid{
@@ -233,7 +254,13 @@
     }
 
     .gallery-grid{
-        grid-template-columns:1fr;
+        grid-template-columns:repeat(2,minmax(0,1fr));
+        gap:10px;
+    }
+
+    .gallery-grid img{
+        height:150px;
+        border-radius:12px;
     }
 
     .about-container,
@@ -242,30 +269,102 @@
         grid-template-columns:1fr;
     }
 
+    .about-container{
+        gap:28px;
+    }
+
     .president-container{
         grid-template-columns:1fr;
-        gap:40px;
+        gap:32px;
     }
 
     .president-image{
-        width:min(300px,100%);
+        width:min(280px, calc(100% - 28px));
+        margin:14px auto 0;
+    }
+
+    .president-image::before{
+        inset:-12px;
+        border-radius:20px;
+    }
+
+    .president-image::after{
+        bottom:-14px;
+        width:64px;
     }
 
     .president-image img{
-        width:min(320px,100%);
-        height:390px;
+        width:100%;
+        height:auto;
+        aspect-ratio:4 / 5;
+        max-height:360px;
+        border-width:10px;
+    }
+
+    .president-content h2{
+        font-size:clamp(1.85rem, 6.5vw, 2.35rem);
+        margin:16px 0 18px;
+    }
+
+    .president-quote-mark{
+        font-size:3.2rem;
+        margin-bottom:10px;
     }
 
     .president-body{
-        font-size:1rem;
+        font-size:.96rem;
+        line-height:1.75;
+    }
+
+    .president-signature{
+        margin-top:24px;
+        padding-top:18px;
     }
 
     .about-image img{
-        height:320px;
+        height:240px;
     }
 
     .mvv-grid{
-        gap:22px;
+        gap:16px;
+        margin-top:28px;
+    }
+
+    .mvv-card{
+        padding:26px 20px;
+    }
+
+}
+
+@media (max-width:640px){
+
+    .stats-container{
+        grid-template-columns:repeat(2,minmax(0,1fr));
+        gap:12px;
+    }
+
+    .stat-card{
+        padding:20px 12px;
+        border-radius:14px;
+    }
+
+    .stat-card:last-child:nth-child(odd){
+        grid-column:1 / -1;
+    }
+
+    .stat-card i{
+        font-size:1.9rem;
+        margin-bottom:10px;
+    }
+
+    .stat-card h2{
+        font-size:clamp(1.45rem, 5.5vw, 1.95rem);
+        margin-bottom:4px;
+    }
+
+    .stat-card p{
+        font-size:.78rem;
+        line-height:1.35;
     }
 
 }
@@ -281,20 +380,20 @@
     }
 
     .brand{
-        gap:6px;
+        gap:7px;
     }
 
     .brand img{
-        width:28px;
-        height:28px;
+        width:32px;
+        height:32px;
     }
 
     .brand-text h1{
-        font-size:.88rem;
+        font-size:.96rem;
     }
 
     .nav-actions{
-        gap:5px;
+        gap:6px;
     }
 
     .hero-content{
@@ -314,43 +413,9 @@
         font-size:2rem;
     }
 
-    .stats-container,
     .project-grid,
     .officer-grid{
         grid-template-columns:1fr;
-    }
-
-    .president-image{
-        width:min(260px,100%);
-    }
-
-    .president-image::before{
-        inset:-12px;
-        border-radius:20px;
-    }
-
-    .president-image::after{
-        bottom:-16px;
-        width:64px;
-    }
-
-    .president-image img{
-        width:min(260px,100%);
-        height:320px;
-        border-width:9px;
-    }
-
-    .president-content h2{
-        font-size:1.9rem;
-    }
-
-    .president-body{
-        font-size:.96rem;
-        line-height:1.8;
-    }
-
-    .president-signature{
-        margin-top:32px;
     }
 
     .about-features{
