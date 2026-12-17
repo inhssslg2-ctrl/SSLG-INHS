@@ -1371,103 +1371,200 @@
 ===================================================== */
 
 .officers-preview{
-
     background:var(--light);
-
 }
 
 .officer-grid{
-
     display:grid;
-
     grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));
-
-    gap:30px;
-
+    gap:28px;
+    align-items:stretch;
 }
 
 .officer-card{
-
     background:var(--surface-card);
-
-    text-align:center;
-
     border:1px solid var(--border-subtle);
-
     border-radius:var(--radius);
-
     overflow:hidden;
-
     box-shadow:var(--shadow);
-
     transition:transform var(--transition), border-color var(--transition), box-shadow var(--transition);
-
     width:100%;
-
-    max-width:340px;
-
+    max-width:360px;
     justify-self:center;
-
+    display:flex;
 }
 
 .officer-card:hover{
-
     transform:translateY(-5px);
-
     border-color:var(--border-hover);
-
     box-shadow:var(--shadow-hover);
 }
 
-.officer-card:hover img{
-
-    transform:scale(1.04);
-
-}
-
-
-.officer-card img{
-
-    display:block;
-
+.officer-card-trigger{
+    appearance:none;
+    border:0;
+    background:transparent;
+    padding:0;
     width:100%;
+    height:100%;
+    display:flex;
+    flex-direction:column;
+    text-align:left;
+    cursor:pointer;
+    color:inherit;
+}
 
-    height:auto;
+.officer-card-trigger:focus-visible{
+    outline:3px solid var(--focus-ring);
+    outline-offset:-3px;
+}
 
+.officer-card-media{
+    position:relative;
+    width:100%;
     aspect-ratio:4 / 5;
-
-    object-fit:cover;
-
-    object-position:top center;
-
+    overflow:hidden;
     background:var(--surface-subtle);
-
-    transition:transform .45s ease;
-
 }
 
-.officer-card h3{
-
-    margin:18px 18px 4px;
-
-    font-size:1.08rem;
-
-    color:var(--heading-color);
-
-}
-
-.officer-card span{
-
+.officer-card-media img{
     display:block;
+    width:100%;
+    height:100%;
+    object-fit:cover;
+    object-position:top center;
+    transition:transform .45s ease;
+}
 
-    margin:0 18px 20px;
+.officer-card:hover .officer-card-media img{
+    transform:scale(1.04);
+}
 
-    color:var(--text-body);
+.officer-card-body{
+    display:flex;
+    flex-direction:column;
+    align-items:flex-start;
+    flex:1;
+    width:100%;
+    padding:18px 20px 20px;
+    gap:8px;
+}
 
-    font-size:.88rem;
+.officer-card-body h3{
+    margin:0;
+    font-size:1.08rem;
+    line-height:1.35;
+    color:var(--heading-color);
+    overflow-wrap:anywhere;
+}
 
-    font-weight:600;
+.officer-card:not(.is-directory) .officer-card-body{
+    align-items:center;
+    text-align:center;
+}
 
+.officer-card:not(.is-directory) .officer-card-footer{
+    justify-content:center;
+}
+
+.officer-role-badge{
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    max-width:100%;
+    padding:5px 11px;
+    border-radius:999px;
+    font-size:.76rem;
+    font-weight:700;
+    line-height:1.25;
+    letter-spacing:.02em;
+    border:1px solid transparent;
+}
+
+.officer-role-badge.is-gold{
+    background:rgba(255, 193, 7, 0.16);
+    border-color:rgba(217, 119, 6, 0.35);
+    color:#854d0e;
+}
+
+.officer-role-badge.is-executive{
+    background:rgba(0, 74, 173, 0.11);
+    border-color:rgba(0, 74, 173, 0.24);
+    color:var(--primary);
+}
+
+.officer-role-badge.is-officer{
+    background:rgba(0, 74, 173, 0.07);
+    border-color:rgba(0, 74, 173, 0.16);
+    color:#1e40af;
+}
+
+.officer-role-badge.is-rep{
+    background:rgba(8, 127, 91, 0.1);
+    border-color:rgba(8, 127, 91, 0.24);
+    color:#065f46;
+}
+
+.officer-card-footer{
+    display:flex;
+    align-items:center;
+    width:100%;
+    margin-top:auto;
+    padding-top:10px;
+}
+
+.officer-card-cta{
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    font-size:.82rem;
+    font-weight:700;
+    color:var(--primary);
+    transition:transform var(--transition), color var(--transition);
+}
+
+.officer-card:hover .officer-card-cta{
+    color:var(--primary-dark);
+}
+
+.officer-card:hover .officer-card-cta i{
+    transform:translateX(3px);
+}
+
+.officer-card-cta i{
+    font-size:.75rem;
+    transition:transform var(--transition);
+}
+
+.officers-preview-actions{
+    display:flex;
+    justify-content:center;
+    margin-top:36px;
+}
+
+.officers-preview-more{
+    display:inline-flex;
+    align-items:center;
+    gap:10px;
+    min-height:46px;
+    padding:0 24px;
+    border-radius:999px;
+    border:1px solid var(--border-hover);
+    background:var(--surface-card);
+    color:var(--primary);
+    font-size:.92rem;
+    font-weight:700;
+    box-shadow:0 8px 22px rgba(0, 45, 100, 0.08);
+    transition:transform var(--transition), background var(--transition), color var(--transition), box-shadow var(--transition);
+}
+
+.officers-preview-more:hover,
+.officers-preview-more:focus-visible{
+    background:var(--btn-primary-bg);
+    border-color:var(--btn-primary-bg);
+    color:#ffffff;
+    transform:translateY(-2px);
+    box-shadow:0 14px 28px rgba(0, 74, 173, 0.22);
 }
 
 /* =====================================================

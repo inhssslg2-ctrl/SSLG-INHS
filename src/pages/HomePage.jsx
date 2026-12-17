@@ -585,6 +585,13 @@ export default function HomePage() {
         </div>
 
         <OfficerGrid showBio={false} />
+
+        <div className="officers-preview-actions">
+          <Link to="/officers" className="officers-preview-more">
+            View Full Officer Directory
+            <i className="fa-solid fa-arrow-right" aria-hidden="true"></i>
+          </Link>
+        </div>
       </section>
 
       {/* CONTACT */}
